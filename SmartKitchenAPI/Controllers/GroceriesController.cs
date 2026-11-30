@@ -29,9 +29,9 @@ namespace SmartKitchenAPI.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<IEnumerable<Grocery>> Get()
+        public async Task<ActionResult<IEnumerable<Grocery>>> Get()
         {
-            var groceries = _groceryService.GetAllAsync().Result.ToList();
+            var groceries = (await _groceryService.GetAllAsync()).ToList();
             if (groceries.Count == 0)
             {
                 return NotFound();
@@ -111,18 +111,39 @@ namespace SmartKitchenAPI.Controllers
 
         // POST api/<GroceriesController/scan>
         [HttpPost("scan")]
-        public ActionResult<Grocery> Post([FromBody] ScanRequestDTO scanRequestDto)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<Grocery>> Post([FromBody] ScanRequestDTO scanRequestDto)
         {
-            var grocery = _groceryService.ProcessScanAsync(scanRequestDto.Barcode, scanRequestDto.Mode).Result;
-            if (grocery == null)
+            try
             {
-                return NotFound();
+                var grocery = await _groceryService.ProcessScanAsync(scanRequestDto.Barcode, scanRequestDto.Mode);
+                return Ok(grocery);
             }
-            return Ok(grocery);
+            catch (HttpRequestException ex)
+            {
+                if (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return NotFound($"Product with barcode {scanRequestDto.Barcode} not found.");
+                }
+                if (ex.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    return BadRequest($"Bad request for barcode {scanRequestDto.Barcode}: {ex.Message}");
+                }
+                throw; 
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"An error occurred: {ex.Message}");
+            }
+
         }
 
         // POST api/<GroceriesController/Manuel
         [HttpPost("Manuel")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Grocery>> ManuelPost([FromBody] ManualGroceryRequestDTO request)
         {
             var grocery = await _groceryService.ManuelAddAsync(request.Name, request.Ingredient, request.Quantity);
@@ -135,6 +156,9 @@ namespace SmartKitchenAPI.Controllers
 
         // PUT api/<GroceriesController>/5
         [HttpPut("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async  Task<ActionResult<Grocery>> Put(int id, [FromBody] GroceryDTO groceryDTO)
         {
             try
@@ -165,9 +189,11 @@ namespace SmartKitchenAPI.Controllers
 
         // DELETE api/<GroceriesController>/5
         [HttpDelete("{id}")]
-        public ActionResult<Grocery> Delete(int id)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Grocery>> Delete(int id)
         {
-            Grocery? grocery = _groceryRepository.DeleteAsync(id).Result;
+            Grocery? grocery = await _groceryRepository.DeleteAsync(id);
             if (grocery == null)
             {
                 return NotFound();
