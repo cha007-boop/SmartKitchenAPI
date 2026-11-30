@@ -34,29 +34,49 @@ namespace KitchenLib.Services
                 }
                 else
                 {
-                    ProductInfo productInfo = await _productInfoProvider.GetByBarcodeAsync(barcode);
+                    ProductInfo productInfo = null;
                     Ingredient? ingredient = null;
-                    try
+
+                    try 
                     {
+                        productInfo = await _productInfoProvider.GetByBarcodeAsync(barcode);
                         ingredient = await _ingredientClassifier.ClassifyAsync(productInfo);
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        productInfo = new ProductInfo
+                        {
+                            Barcode = barcode,
+                            Name = "Unknown Product",
+                            Categories = "Unknown",
+                            Brand = "Unknown"
+                        };
+                        ingredient = new Ingredient { Id = 0, Name = "Unknown" };
                     }
                     catch (ArgumentException)
                     {
-                        ingredient = null;
+                        ingredient = new Ingredient { Id = 0, Name = "Unknown" };
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new Exception($"An error occurred while processing the scan for barcode {barcode}.", ex);
+                    }
+                    finally
+                    {
+                        grocery = new Grocery
+                        {
+                            Barcode = barcode,
+                            Name = productInfo.Name,
+                            Quantity = 1,
+                            Ingredient = ingredient?.Name,
+                            Category = productInfo?.Categories
+                        };
+
+                        await _groceryRepository.AddAsync(grocery);
                     }
 
 
-
-                    grocery = new Grocery
-                    {
-                        Barcode = barcode,
-                        Name = productInfo.Name,
-                        Quantity = 1,
-                        Ingredient = ingredient?.Name,
-                        Category = productInfo?.Categories
-                    };
-
-                    await _groceryRepository.AddAsync(grocery);
+                    
                 }
             }
             else if (mode == ScanMode.Subtract)
