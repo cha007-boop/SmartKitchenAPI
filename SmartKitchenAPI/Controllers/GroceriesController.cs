@@ -35,7 +35,7 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<IEnumerable<Grocery>>> Get()
         {
-            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             if (userId == 0)
                 return Unauthorized();

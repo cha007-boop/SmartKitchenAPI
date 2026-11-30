@@ -8,12 +8,12 @@ namespace SmartKitchenAPI.Models
         [StringLength(100, MinimumLength = 1)]
         public string Username { get; set; } = string.Empty;
 
-        //Uncomment to require valid email
-        //[EmailAddress]
-        public string Email { get; set; } = string.Empty;
-
         [Required]
         [StringLength(100, MinimumLength = 1)]
         public string Password { get; set; } = string.Empty;
+        
+        //Uncomment to require valid email
+        //[EmailAddress]
+        public string Email { get; set; } = string.Empty;
     }
 }

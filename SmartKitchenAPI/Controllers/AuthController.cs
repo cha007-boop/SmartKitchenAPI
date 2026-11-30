@@ -27,30 +27,41 @@ namespace SmartKitchenAPI.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest login)
+        public async Task<IActionResult> Login(LoginRequest request)
         {
-            User? user = await _userService.AuthenticateAsync(login.Username, login.Password);
+            User? user = await _userService.AuthenticateAsync(
+                request.Username,
+                request.Password
+            );
+
             if (user == null)
-                return Unauthorized("Invalid username or password");
+                return Unauthorized();
 
-            var token = GenerateJwtToken(user);
-            return Ok(new { token });
+            string token = GenerateJwtToken(user);
 
+            return Ok(new AuthResponse
+            {
+                Token = token
+            });
         }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest request)
         {
             try
             {
-                User user = await _userService.RegisterAsync(request.Username, request.Password, request.Email);
-
-                return Created("", new User
-                {
-                    Id = user.Id,
-                    Username = user.Username,
-                    Email = user.Email
-                }
+                User user = await _userService.RegisterAsync(
+                    request.Username,
+                    request.Password,
+                    request.Email
                 );
+
+                string token = GenerateJwtToken(user);
+
+                return Ok(new AuthResponse
+                {
+                    Token = token
+                });
             }
             catch (InvalidOperationException ex)
             {
