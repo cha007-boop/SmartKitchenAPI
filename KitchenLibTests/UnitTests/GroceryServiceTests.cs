@@ -1,4 +1,4 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Services;
 using KitchenLib.Models;
 using KitchenLib.Services;
 using KitchenLibTests.Fakes;

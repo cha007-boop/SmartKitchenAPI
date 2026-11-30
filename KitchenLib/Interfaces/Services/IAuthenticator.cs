@@ -1,6 +1,6 @@
 ﻿using KitchenLib.Models;
 
-namespace SmartKitchenAPI
+namespace KitchenLib.Interfaces.Services
 {
     public interface IAuthenticator
     {

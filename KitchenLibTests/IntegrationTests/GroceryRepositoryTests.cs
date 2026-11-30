@@ -1,4 +1,4 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
 using KitchenLib.Models;
 using KitchenLib.Repositories;
 using Microsoft.Data.SqlClient;

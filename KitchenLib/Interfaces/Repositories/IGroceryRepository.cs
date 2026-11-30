@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace KitchenLib.Interfaces
+namespace KitchenLib.Interfaces.Repositories
 {
     public interface IGroceryRepository
     {

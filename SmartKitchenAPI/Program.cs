@@ -1,10 +1,10 @@
-using KitchenLib.Interfaces;
+using KitchenLib.Interfaces.Repositories;
+using KitchenLib.Interfaces.Services;
 using KitchenLib.Repositories;
 using KitchenLib.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using SmartKitchenAPI;
 using System.Text;
 using System.Text.Json.Serialization;
 

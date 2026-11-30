@@ -1,4 +1,4 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
 using KitchenLib.Models;
 using System;
 using System.Collections.Generic;
