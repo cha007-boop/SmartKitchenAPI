@@ -1,6 +1,7 @@
 DROP TABLE IF EXISTS Grocery;
 DROP TABLE IF EXISTS Ingredient;
 DROP TABLE IF EXISTS Recipe;
+DROP TABLE IF EXISTS [User];
 
 CREATE TABLE Grocery (
 	Id INT PRIMARY KEY IDENTITY(1,1),
@@ -8,7 +9,11 @@ CREATE TABLE Grocery (
 	[Name] NVARCHAR(200) NOT NULL,
 	Quantity INT,
 	Ingredient NVARCHAR(60),
-	Category NVARCHAR(1000) NULL
+	Category NVARCHAR(1000) NULL,
+	UserId INT,
+	CONSTRAINT fk_userGrocery
+	FOREIGN KEY (UserId)
+	REFERENCES [User](Id)
 );
 
 CREATE TABLE Ingredient (
@@ -74,4 +79,16 @@ CREATE TABLE Recipe (
 	strImageSource NVARCHAR(80),
 	strCreativeCommonsConfirmed NVARCHAR(20),
 	dateModified NVARCHAR(20),
+	UserId INT,
+	CONSTRAINT fk_userRecipe
+	FOREIGN KEY (UserId)
+	REFERENCES [User](Id)
+
+);
+
+CREATE TABLE [User] (
+	Id INT PRIMARY KEY IDENTITY(1,1),
+	Username NVARCHAR(100) NOT NULL,
+	Email NVARCHAR(250) NOT NULL,
+	PasswordHash NVARCHAR(200) NOT NULL
 );
