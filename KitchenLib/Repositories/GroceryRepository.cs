@@ -55,7 +55,7 @@ namespace KitchenLib.Repositories
                 await connection.OpenAsync();
 
                 SqlCommand command = new SqlCommand(
-                    @"UPDATE Grocery SET Quantity = Quantity - 1 WHERE Id = @Id AND Quantity > 0", connection);
+                    @"DELETE FROM Grocery WHERE Id = @Id", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 int rowsUpdated = await command.ExecuteNonQueryAsync();
 

@@ -290,7 +290,7 @@ namespace KitchenLibTests.IntegrationTests
                 Ingredient = "Milk",
                 Category = "Dairy"
             };
-            await _groceryRepository.AddAsync(grocery);
+            grocery.Id = (await _groceryRepository.AddAsync(grocery)).Id;
 
             // Act
             await _groceryRepository.DeleteAsync(grocery.Id);
