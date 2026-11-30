@@ -1,4 +1,4 @@
-﻿using SmartKitchenAPI.Models;
+﻿using KitchenLib.Models;
 
 namespace SmartKitchenAPI
 {
