@@ -4,6 +4,7 @@ using KitchenLib.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using SmartKitchenAPI;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -86,6 +87,12 @@ builder.Services.AddHttpClient<IProductInfoProvider, OpenFoodFactsService>(
     });
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
+
+builder.Services.AddScoped<IAuthenticator>(provider =>
+    new Authenticator(
+        builder.Configuration.GetConnectionString("SmartKitchen")!
+    )
+);
 
 // JWT
 var jwtSettings = builder.Configuration.GetSection("Jwt");

@@ -16,9 +16,8 @@ namespace KitchenLib.Services
         {
             _connectionString = connectionString;
         }
-        public async Task<User?> Authenticate(string username, string password)
+        public async Task<User?> AuthenticateAsync(string username, string password)
         {
-            //User user = new User();
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 string query = """

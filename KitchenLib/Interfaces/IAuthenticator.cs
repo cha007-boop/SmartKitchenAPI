@@ -4,6 +4,6 @@ namespace SmartKitchenAPI
 {
     public interface IAuthenticator
     {
-        Task<User?> Authenticate(string username, string password);
+        Task<User?> AuthenticateAsync(string username, string password);
     }
 }

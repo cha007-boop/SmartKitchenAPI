@@ -27,15 +27,13 @@ namespace SmartKitchenAPI.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest login)
         {
-            // 1. Validate the user (In a real scenario, check your database here)
-            User? user = await _authenticator.Authenticate(login.Username, login.Password);
-            if (user != null)
-            {
-                var token = GenerateJwtToken(user);
-                return Ok(new { token });
-            }
+            User? user = await _authenticator.AuthenticateAsync(login.Username, login.Password);
+            if (user == null)
+                return Unauthorized("Invalid username or password");
 
-            return Unauthorized("Invalid username or password.");
+            var token = GenerateJwtToken(user);
+            return Ok(new { token });
+
         }
 
         private string GenerateJwtToken(User user)
@@ -44,13 +42,11 @@ namespace SmartKitchenAPI.Controllers
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]!));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            // Claims are the pieces of information "baked" into the token
             var claims = new[]
             {
-                // The actual database ID
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                // Username
+
                 new Claim(ClaimTypes.Name, user.Username)
             };
 
