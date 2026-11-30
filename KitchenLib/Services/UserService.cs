@@ -32,7 +32,7 @@ namespace KitchenLib.Services
             return user;
 
         }
-        public async Task<User> RegisterAsync(string username, string email, string password)
+        public async Task<User> RegisterAsync(string username, string password, string email = null)
         {
             var existingUser = await _userRepository.GetByUsernameAsync(username);
 

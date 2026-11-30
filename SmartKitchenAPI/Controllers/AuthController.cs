@@ -42,7 +42,7 @@ namespace SmartKitchenAPI.Controllers
         {
             try
             {
-                User user = await _userService.RegisterAsync(request.Username, request.Email, request.Password);
+                User user = await _userService.RegisterAsync(request.Username, request.Password, request.Email);
 
                 return Created("", new User
                 {
