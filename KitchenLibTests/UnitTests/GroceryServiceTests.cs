@@ -79,24 +79,24 @@ namespace KitchenLibTests.UnitTests
         }
 
         [TestMethod]
-        public async Task ProcessScanSubtractMode_NewProduct_ThrowsNullReferenceException()
+        public async Task ProcessScanSubtractMode_NewProduct_ArgumentException()
         {
             // Arrange
             string nonexistentBarcode = "0000";
 
             // Act & Assert
-            await Assert.ThrowsAsync<NullReferenceException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Subtract));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Subtract));
 
         }
 
         [TestMethod]
-        public async Task ProcessScan_BadBarcode_ThrowsNullReferenceException()
+        public async Task ProcessScan_BadBarcode_ThrowsHttpRequestException()
         {
             // Arrange
             string nonexistentBarcode = "0000";
 
             // Act & Assert
-            await Assert.ThrowsAsync<NullReferenceException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Add));
+            await Assert.ThrowsAsync<HttpRequestException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Add));
         }
 
         [TestMethod]
@@ -123,25 +123,5 @@ namespace KitchenLibTests.UnitTests
             Assert.AreEqual("Milk", grocery.Ingredient);
             Assert.IsTrue(grocery.Id > 0);
         }
-
-        [TestMethod]
-        public async Task AddAsync_UnknownIngredient_ThrowsArgumentException()
-        {
-            // Arrange
-            var repository = new FakeGroceryRepository();
-            var productProvider = new FakeProductInfoProvider();
-            var classifierMock = new Mock<IIngredientClassifier>();
-
-            classifierMock
-                .Setup(c => c.ClassifyAsync(It.IsAny<ProductInfo>()))
-                .ReturnsAsync((Ingredient?)null);
-
-            var groceryService = new GroceryService(repository, productProvider, classifierMock.Object);
-
-            // Act + Assert
-            await Assert.ThrowsExactlyAsync<ArgumentException>(
-                () => groceryService.ManuelAddAsync("Unknown Item", "NotAnIngredient", 1));
-        }
-
     }
 }

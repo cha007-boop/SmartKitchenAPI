@@ -19,6 +19,11 @@ namespace KitchenLibTests.Fakes
             ProductInfo? product = _products
                 .FirstOrDefault(p => p.Barcode == barcode);
 
+            if (product == null)
+            {
+                throw new HttpRequestException($"Product with barcode {barcode} not found.");
+            }
+
             return Task.FromResult(product);
         }
     }

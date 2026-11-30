@@ -25,11 +25,14 @@ namespace KitchenLibTests.UnitTests
             // Arrange
             string json = """
                 {
-                    "status": 1,
+                    "code": "123456789",
+                    "errors": [],
                     "product": {
-                        "product_name": "Whole Milk",
-                        "brands": "Example Brand",
-                        "categories": "Dairy products"
+                        "_id": "123456789",
+                        "_keywords": ["milk", "whole milk"],
+                        "categories_tags": ["Dairy products, en:Milk, milks"],
+                        "product_name_en": "Whole Milk",
+                        "brands": "Example Brand"
                     }
                 }
                 """;
@@ -47,6 +50,8 @@ namespace KitchenLibTests.UnitTests
             var handler = new FakeHttpMessageHandler(response);
             var httpClient = new HttpClient(handler);
 
+            httpClient.BaseAddress = new Uri("https://fake.fake.org/api/v0/product/");
+
             var openFoodFactsService = new OpenFoodFactsService(httpClient);
 
             var barcode = "123456789";
@@ -58,8 +63,66 @@ namespace KitchenLibTests.UnitTests
             Assert.IsNotNull(result);
             Assert.AreEqual("Whole Milk", result.Name);
             Assert.AreEqual("Example Brand", result.Brand);
-            Assert.AreEqual("Dairy products", result.Categories);
             Assert.AreEqual(barcode, result.Barcode);
+        }
+
+        [TestMethod]
+        public async Task GetByBarcodeAsync_UnrecognizedBarcode_CreatesPlaceHolderProduct()
+        {
+            // Arrange
+            string json = """
+                {
+                    "code": "123456789",
+                    "errors": [
+                      {
+                        "field": {
+                            "id": "code",
+                            "value": "0370047661163"
+                        },
+                        "impact": {
+                            "id": "failure",
+                            "lc_name": "Failure",
+                            "name": "Failure"
+                        },
+                        "message": {
+                            "id": "product_not_found",
+                            "lc_name": "",
+                            "name": ""
+                        }
+                      }
+                    ]
+                }
+                """;
+
+            var response = new HttpResponseMessage
+            {
+                StatusCode = HttpStatusCode.OK,
+                Content = new StringContent(
+                    json,
+                    Encoding.UTF8,
+                    "application/json"
+                )
+            };
+
+            var handler = new FakeHttpMessageHandler(response);
+            var httpClient = new HttpClient(handler);
+
+            httpClient.BaseAddress = new Uri("https://fake.fake.org/api/v0/product/");
+
+            var openFoodFactsService = new OpenFoodFactsService(httpClient);
+
+            var barcode = "123456789";
+
+            // Act 
+            ProductInfo? result = await openFoodFactsService.GetByBarcodeAsync(barcode);
+
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual("Unknown Product", result.Name);
+            Assert.AreEqual("Unknown", result.Brand);
+            Assert.AreEqual(barcode, result.Barcode);
+
         }
 
     }

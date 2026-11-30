@@ -34,7 +34,7 @@ namespace KitchenLib.Services
             return new ProductInfo
             {
                 Barcode = barcode,
-                Name = response?.Product?.Name ?? "Unknown",
+                Name = response?.Product?.Name ?? "Unknown Product",
                 Brand = response?.Product?.Brands ?? "Unknown",
                 Categories = string.Join(", ", keywords)
             };
