@@ -24,10 +24,10 @@ namespace SmartKitchenAPI.Controllers
         }
 
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest login)
+        public async Task<IActionResult> Login([FromBody] LoginRequest login)
         {
             // 1. Validate the user (In a real scenario, check your database here)
-            User? user = _authenticator.Authenticate(login.Username, login.Password);
+            User? user = await _authenticator.Authenticate(login.Username, login.Password);
             if (user != null)
             {
                 var token = GenerateJwtToken(user);
