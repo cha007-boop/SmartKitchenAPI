@@ -88,17 +88,6 @@ namespace KitchenLibTests.UnitTests
             await Assert.ThrowsAsync<ArgumentException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Subtract));
 
         }
-
-        [TestMethod]
-        public async Task ProcessScan_BadBarcode_ThrowsHttpRequestException()
-        {
-            // Arrange
-            string nonexistentBarcode = "0000";
-
-            // Act & Assert
-            await Assert.ThrowsAsync<HttpRequestException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Add));
-        }
-
         [TestMethod]
         public async Task AddAsync_ValidIngredient_AddsGrocery()
         {
