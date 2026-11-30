@@ -108,7 +108,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE Id = @Id AND userId", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
