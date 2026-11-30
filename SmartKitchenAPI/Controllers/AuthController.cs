@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using SmartKitchenAPI.Models;
 using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -26,16 +27,17 @@ namespace SmartKitchenAPI.Controllers
         public IActionResult Login([FromBody] LoginRequest login)
         {
             // 1. Validate the user (In a real scenario, check your database here)
-            if (_authenticator.Authenticate(login.Username, login.Password))
+            User? user = _authenticator.Authenticate(login.Username, login.Password);
+            if (user != null)
             {
-                var token = GenerateJwtToken(login.Username);
+                var token = GenerateJwtToken(user);
                 return Ok(new { token });
             }
 
             return Unauthorized("Invalid username or password.");
         }
 
-        private string GenerateJwtToken(string username)
+        private string GenerateJwtToken(User user)
         {
             var jwtSettings = _config.GetSection("Jwt");
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]!));
@@ -44,16 +46,18 @@ namespace SmartKitchenAPI.Controllers
             // Claims are the pieces of information "baked" into the token
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub, username),
+                // The actual database ID
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(ClaimTypes.Name, username)
+                // Username
+                new Claim(ClaimTypes.Name, user.Username)
             };
 
             var token = new JwtSecurityToken(
                 issuer: jwtSettings["Issuer"],
                 audience: jwtSettings["Audience"],
                 claims: claims,
-                expires: DateTime.Now.AddHours(2), // Token is valid for 2 hours
+                expires: DateTime.UtcNow.AddDays(10),
                 signingCredentials: creds
             );
 
