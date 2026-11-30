@@ -53,7 +53,7 @@ namespace KitchenLib.Services
                         Name = productInfo.Name,
                         Quantity = 1,
                         Ingredient = ingredient?.Name,
-                        Category = productInfo.Categories
+                        Category = productInfo?.Categories
                     };
 
                     await _groceryRepository.AddAsync(grocery);
@@ -66,7 +66,7 @@ namespace KitchenLib.Services
                     grocery.Quantity -= 1;
                     await _groceryRepository.UpdateAsync(grocery.Id, grocery);
                 }
-                else { throw new NullReferenceException(); }
+                else { throw new ArgumentException("Grocery not found or insufficient quantity."); }
             }
             return grocery;
         }

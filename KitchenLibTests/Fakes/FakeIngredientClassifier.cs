@@ -22,6 +22,10 @@ namespace KitchenLibTests.Fakes
 
         public Task<Ingredient?> ClassifyAsync(ProductInfo productInfo)
         {
+            if (productInfo == null || string.IsNullOrWhiteSpace(productInfo.Categories))
+            {
+                throw new ArgumentException("ProductInfo or its Categories cannot be null or empty.");
+            }
             List<string> productCategories = productInfo.Categories.Split(",").ToList();
             List<Ingredient> possibleMatches = new List<Ingredient>();
 

@@ -90,13 +90,13 @@ namespace KitchenLibTests.UnitTests
         }
 
         [TestMethod]
-        public async Task ProcessScan_BadBarcode_ThrowsNullReferenceException()
+        public async Task ProcessScan_BadBarcode_ThrowsArgumentException()
         {
             // Arrange
             string nonexistentBarcode = "0000";
 
             // Act & Assert
-            await Assert.ThrowsAsync<NullReferenceException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Add));
+            await Assert.ThrowsAsync<ArgumentException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Add));
         }
 
         [TestMethod]
