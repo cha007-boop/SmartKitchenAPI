@@ -1,5 +1,6 @@
 ﻿using KitchenLib.Interfaces.Services;
 using KitchenLib.Models;
+using KitchenLib.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -17,24 +18,44 @@ namespace SmartKitchenAPI.Controllers
     {
 
         private readonly IConfiguration _config;
-        private IUserService _authenticator;
+        private IUserService _userService;
 
         public AuthController(IConfiguration config, IUserService authenticator)
         {
             _config = config;
-            _authenticator = authenticator;
+            _userService = authenticator;
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest login)
         {
-            User? user = await _authenticator.AuthenticateAsync(login.Username, login.Password);
+            User? user = await _userService.AuthenticateAsync(login.Username, login.Password);
             if (user == null)
                 return Unauthorized("Invalid username or password");
 
             var token = GenerateJwtToken(user);
             return Ok(new { token });
 
+        }
+        [HttpPost("register")]
+        public async Task<IActionResult> Register(RegisterRequest request)
+        {
+            try
+            {
+                User user = await _userService.RegisterAsync(request.Username, request.Email, request.Password);
+
+                return Created("", new User
+                {
+                    Id = user.Id,
+                    Username = user.Username,
+                    Email = user.Email
+                }
+                );
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
 
         private string GenerateJwtToken(User user)

@@ -24,7 +24,7 @@ namespace KitchenLibTests.IntegrationTests
             connection.Open();
 
             using SqlCommand command = new SqlCommand(
-                "DELETE FROM Grocery", connection);
+                "DELETE FROM Groceries", connection);
 
             command.ExecuteNonQuery();
         }

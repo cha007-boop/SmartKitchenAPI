@@ -88,11 +88,12 @@ builder.Services.AddHttpClient<IProductInfoProvider, OpenFoodFactsService>(
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 
-builder.Services.AddScoped<IUserService>(provider =>
-    new UserService(
+builder.Services.AddScoped<IUserRepository>(provider =>
+    new UserRepository(
         builder.Configuration.GetConnectionString("SmartKitchen")!
     )
 );
+builder.Services.AddScoped<IUserService, UserService>();
 
 // JWT
 var jwtSettings = builder.Configuration.GetSection("Jwt");
