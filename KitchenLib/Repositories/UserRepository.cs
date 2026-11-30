@@ -1,0 +1,65 @@
+﻿using KitchenLib.Interfaces.Repositories;
+using KitchenLib.Models;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Dapper;
+using Microsoft.Data.SqlClient;
+
+namespace KitchenLib.Repositories
+{
+    public class UserRepository : IUserRepository
+    {
+        private readonly string _connectionString;
+        public UserRepository(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
+        public async Task<User> AddAsync(User user)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = """
+                    INSERT INTO Users (Username, Email, PasswordHash)
+                    OUTPUT INSERTED.Id
+                    VALUES (@Username, @Email, @PasswordHash)
+                    """;
+                user.Id = await connection.ExecuteScalarAsync<int>(query, user);
+
+                return user;
+            }
+        }
+
+        public async Task<User?> GetByIdAsync(int id)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = """
+                    SELECT Id, Username, Email, PasswordHash
+                    FROM Users 
+                    WHERE Id = @Id
+                    """;
+
+                var user = await connection.QueryFirstOrDefaultAsync<User>(query, new { Id = id });
+
+                return user;
+            }
+        }
+
+        public async Task<User?> GetByUsernameAsync(string username)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = """
+                    SELECT Id, Username, Email, PasswordHash
+                    FROM Users 
+                    WHERE Username = @Username
+                    """;
+
+                var user = await connection.QueryFirstOrDefaultAsync<User>(query, new { Username = username });
+
+                return user;
+            }
+        }
+    }
+}

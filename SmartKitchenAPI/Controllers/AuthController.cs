@@ -17,9 +17,9 @@ namespace SmartKitchenAPI.Controllers
     {
 
         private readonly IConfiguration _config;
-        private IAuthenticator _authenticator;
+        private IUserService _authenticator;
 
-        public AuthController(IConfiguration config, IAuthenticator authenticator)
+        public AuthController(IConfiguration config, IUserService authenticator)
         {
             _config = config;
             _authenticator = authenticator;

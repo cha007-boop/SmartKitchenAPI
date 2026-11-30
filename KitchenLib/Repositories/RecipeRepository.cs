@@ -18,7 +18,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipe", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes", connection);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -34,7 +34,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipe WHERE Id = @Id", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 if (await reader.ReadAsync())

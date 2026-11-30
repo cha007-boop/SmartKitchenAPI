@@ -29,7 +29,7 @@ namespace KitchenLib.Repositories
             {
                 await connection.OpenAsync();
 
-                SqlCommand command = new SqlCommand(@"INSERT INTO Grocery (Barcode, Name, Quantity, Ingredient, Category, UserId)
+                SqlCommand command = new SqlCommand(@"INSERT INTO Groceries (Barcode, Name, Quantity, Ingredient, Category, UserId)
                     VALUES (@Barcode, @Name, @Quantity, @Ingredient, @Category, @UserId)
                     SELECT CAST(SCOPE_IDENTITY() AS INT)", connection);
                 command.Parameters.AddWithValue("@Barcode", (string.IsNullOrWhiteSpace(grocery.Barcode) ? DBNull.Value: grocery.Barcode));
@@ -56,7 +56,7 @@ namespace KitchenLib.Repositories
                 await connection.OpenAsync();
 
                 SqlCommand command = new SqlCommand(
-                    @"DELETE FROM Grocery WHERE Id = @Id AND UserId = @UserId", connection);
+                    @"DELETE FROM Groceries WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@UserId", userId);
                 int rowsUpdated = await command.ExecuteNonQueryAsync();
@@ -71,7 +71,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE UserId = @UserId", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Groceries WHERE UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
@@ -89,7 +89,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE Barcode = @Barcode AND UserId = @UserId", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Groceries WHERE Barcode = @Barcode AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Barcode", barcode);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
@@ -108,7 +108,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE Id = @Id AND UserId = @UserId", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Groceries WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
@@ -129,7 +129,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"UPDATE Grocery SET Name = @Name, Barcode = @Barcode, Quantity = @Quantity, Ingredient = @Ingredient, Category = @Category WHERE Id = @Id AND UserId = @UserId", connection);
+                SqlCommand command = new SqlCommand(@"UPDATE Groceries SET Name = @Name, Barcode = @Barcode, Quantity = @Quantity, Ingredient = @Ingredient, Category = @Category WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@Name", grocery.Name);
                 command.Parameters.AddWithValue("@Barcode", grocery.Barcode ?? "");

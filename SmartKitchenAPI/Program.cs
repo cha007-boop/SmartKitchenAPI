@@ -88,8 +88,8 @@ builder.Services.AddHttpClient<IProductInfoProvider, OpenFoodFactsService>(
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 
-builder.Services.AddScoped<IAuthenticator>(provider =>
-    new Authenticator(
+builder.Services.AddScoped<IUserService>(provider =>
+    new UserService(
         builder.Configuration.GetConnectionString("SmartKitchen")!
     )
 );
