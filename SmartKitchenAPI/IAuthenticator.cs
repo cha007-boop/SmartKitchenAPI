@@ -1,7 +1,9 @@
-﻿namespace SmartKitchenAPI
+﻿using SmartKitchenAPI.Models;
+
+namespace SmartKitchenAPI
 {
     public interface IAuthenticator
     {
-        bool Authenticate(string username, string password);
+        User? Authenticate(string username, string password);
     }
 }

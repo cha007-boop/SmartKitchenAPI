@@ -114,7 +114,7 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<Grocery>> Post([FromBody] ScanRequestDTO scanRequestDto, [FromHeader] string authorization)
+        public async Task<ActionResult<Grocery>> Post([FromBody] ScanRequestDTO scanRequestDto)
         {
             try
             {
