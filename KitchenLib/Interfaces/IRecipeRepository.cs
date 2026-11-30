@@ -9,5 +9,8 @@ namespace KitchenLib.Interfaces
     {
         Task<Recipe?> GetByIdAsync(int id);
         Task<IEnumerable<Recipe>> GetAllAsync();
+        Task<Recipe> AddAsync(Recipe recipe);
+        Task<Recipe?> UpdateAsync(int id, Recipe recipe);
+        Task<Recipe?> DeleteAsync(int id);
     }
 }

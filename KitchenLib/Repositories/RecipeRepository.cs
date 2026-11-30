@@ -10,7 +10,12 @@ namespace KitchenLib.Repositories
 {
     public class RecipeRepository : IRecipeRepository
     {
-        private string _connectionString = "Server=tcp:smartkitchenserver.database.windows.net,1433;Initial Catalog=smartkitchen-db;Persist Security Info=False;User ID=smartkitchen;Password=Password123;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
+        private readonly string _connectionString;
+
+        public RecipeRepository(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
 
         public async Task<IEnumerable<Recipe>> GetAllAsync()
         {
@@ -82,6 +87,182 @@ namespace KitchenLib.Repositories
                 IngredientStrings = ingredientStrings,
                 Measures = measures
             };
+        }
+        public async Task<Recipe> AddAsync(Recipe recipe)
+        {
+            ArgumentNullException.ThrowIfNull(recipe);
+            ValidateRecipe(recipe);
+
+            var columns = new List<string>
+            {
+                "Name",
+                "AlternateName",
+                "Category",
+                "Area",
+                "Country",
+                "Instructions",
+                "ThumbUrl",
+                "Tags",
+                "YoutubeUrl"
+            };
+
+            var parameters = new List<string>
+            {
+                "@Name",
+                "@AlternateName",
+                "@Category",
+                "@Area",
+                "@Country",
+                "@Instructions",
+                "@ThumbUrl",
+                "@Tags",
+                "@YoutubeUrl"
+            };
+
+            for (var i = 1; i <= 20; i++)
+            {
+                columns.Add($"strIngredient{i}");
+                columns.Add($"strMeasure{i}");
+                parameters.Add($"@Ingredient{i}");
+                parameters.Add($"@Measure{i}");
+            }
+
+            var sql = $"""
+                INSERT INTO Recipe ({string.Join(", ", columns)})
+                VALUES ({string.Join(", ", parameters)});
+                SELECT CAST(SCOPE_IDENTITY() AS INT);
+            """;
+
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            using var command = new SqlCommand(sql, connection);
+            AddRecipeParameters(command, recipe);
+
+            recipe.Id = Convert.ToInt32(await command.ExecuteScalarAsync());
+            return recipe;
+        }
+
+        public async Task<Recipe?> UpdateAsync(int id, Recipe recipe)
+        {
+            ArgumentNullException.ThrowIfNull(recipe);
+            ValidateRecipe(recipe);
+
+            var existingRecipe = await GetByIdAsync(id);
+            if (existingRecipe is null)
+            {
+                return null;
+            }
+
+            var assignments = new List<string>
+            {
+                "Name = @Name",
+                "AlternateName = @AlternateName",
+                "Category = @Category",
+                "Area = @Area",
+                "Country = @Country",
+                "Instructions = @Instructions",
+                "ThumbUrl = @ThumbUrl",
+                "Tags = @Tags",
+                "YoutubeUrl = @YoutubeUrl"
+            };
+
+            for (var i = 1; i <= 20; i++)
+            {
+                assignments.Add($"strIngredient{i} = @Ingredient{i}");
+                assignments.Add($"strMeasure{i} = @Measure{i}");
+            }
+
+            var sql = $"""
+                UPDATE Recipe
+                SET {string.Join(", ", assignments)}
+                WHERE Id = @Id;
+            """;
+
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            using var command = new SqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@Id", id);
+            AddRecipeParameters(command, recipe);
+
+            await command.ExecuteNonQueryAsync();
+
+            recipe.Id = id;
+            return recipe;
+        }
+
+        public async Task<Recipe?> DeleteAsync(int id)
+        {
+            var recipe = await GetByIdAsync(id);
+            if (recipe is null)
+            {
+                return null;
+            }
+
+            using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            using var command = new SqlCommand(
+                "DELETE FROM Recipe WHERE Id = @Id",
+                connection);
+
+            command.Parameters.AddWithValue("@Id", id);
+            await command.ExecuteNonQueryAsync();
+
+            return recipe;
+        }
+
+        private static void AddRecipeParameters(
+            SqlCommand command,
+            Recipe recipe)
+        {
+            command.Parameters.AddWithValue("@Name", recipe.Name);
+            command.Parameters.AddWithValue("@AlternateName", ToDbValue(recipe.AlternateName));
+            command.Parameters.AddWithValue("@Category", ToDbValue(recipe.Category));
+            command.Parameters.AddWithValue("@Area", ToDbValue(recipe.Area));
+            command.Parameters.AddWithValue("@Country", ToDbValue(recipe.Country));
+            command.Parameters.AddWithValue("@Instructions", ToDbValue(recipe.Instructions));
+            command.Parameters.AddWithValue("@ThumbUrl", ToDbValue(recipe.ThumbnailUrl));
+            command.Parameters.AddWithValue("@Tags", ToDbValue(recipe.Tags));
+            command.Parameters.AddWithValue("@YoutubeUrl", ToDbValue(recipe.YoutubeUrl));
+
+            for (var i = 1; i <= 20; i++)
+            {
+                var ingredient = recipe.IngredientStrings.ElementAtOrDefault(i - 1);
+                var measure = recipe.Measures.ElementAtOrDefault(i - 1);
+
+                command.Parameters.AddWithValue(
+                    $"@Ingredient{i}",
+                    ToDbValue(ingredient));
+
+                command.Parameters.AddWithValue(
+                    $"@Measure{i}",
+                    ToDbValue(measure));
+            }
+        }
+
+        private static void ValidateRecipe(Recipe recipe)
+        {
+            if (string.IsNullOrWhiteSpace(recipe.Name))
+            {
+                throw new ArgumentException("Recipe name is required.", nameof(recipe));
+            }
+            if (recipe.IngredientStrings is null || recipe.IngredientStrings.Count > 20)
+            {
+                throw new ArgumentException("A recipe must have between 0 and 20 ingredients.", nameof(recipe));
+            }
+            if (recipe.Measures is null || recipe.Measures.Count > 20)
+            {
+                throw new ArgumentException("A recipe can have no more than 20 measures.", nameof(recipe));
+            }
+        }
+
+        private static object ToDbValue(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                ? DBNull.Value
+                : value;
         }
     }
 }

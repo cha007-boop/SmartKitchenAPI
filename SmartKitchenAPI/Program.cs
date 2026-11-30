@@ -50,7 +50,18 @@ builder.Services.AddScoped<IGroceryRepository>(serviceProvider =>
 builder.Services.AddScoped<IIngredientClassifier, IngredientClassifier>();
 builder.Services.AddHttpClient<IProductInfoProvider, OpenFoodFactsService>();
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
-builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
+builder.Services.AddScoped<IRecipeRepository>(serviceProvider =>
+{
+    IConfiguration configuration =
+        serviceProvider.GetRequiredService<IConfiguration>();
+
+    string connectionString =
+        configuration.GetConnectionString("SmartKitchen")
+        ?? throw new InvalidOperationException(
+            "Connection string 'SmartKitchen' was not found.");
+
+    return new RecipeRepository(connectionString);
+});
 
 var app = builder.Build();
 
