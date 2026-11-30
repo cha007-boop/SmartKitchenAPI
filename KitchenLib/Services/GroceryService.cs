@@ -34,7 +34,7 @@ namespace KitchenLib.Services
                 }
                 else
                 {
-                    ProductInfo productInfo = await _productInfoProvider.GetByBarcodeAsync(barcode) ?? throw new NullReferenceException();
+                    ProductInfo productInfo = await _productInfoProvider.GetByBarcodeAsync(barcode);
                     Ingredient? ingredient = null;
                     try
                     {
