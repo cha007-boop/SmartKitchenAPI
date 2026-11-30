@@ -47,6 +47,8 @@ namespace KitchenLibTests.UnitTests
             var handler = new FakeHttpMessageHandler(response);
             var httpClient = new HttpClient(handler);
 
+            httpClient.BaseAddress = new Uri("https://fake.fake.org/api/v0/product/");
+
             var openFoodFactsService = new OpenFoodFactsService(httpClient);
 
             var barcode = "123456789";
