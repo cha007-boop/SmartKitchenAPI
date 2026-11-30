@@ -11,7 +11,7 @@ namespace KitchenLibTests.IntegrationTests
     public sealed class GroceryRepositoryTests
     {
         private readonly List<int> userIds = new List<int> { 1, 2 };
-        
+
         private IGroceryRepository _groceryRepository;
         [TestInitialize]
         public void TestInitialize()
@@ -110,7 +110,7 @@ namespace KitchenLibTests.IntegrationTests
             // Act & Assert
             await Assert.ThrowsAsync<ArgumentException>(async () => await _groceryRepository.AddAsync(grocery));
 
-            
+
         }
 
         [TestMethod]
@@ -172,7 +172,7 @@ namespace KitchenLibTests.IntegrationTests
             int countBefore = (await _groceryRepository.GetAllAsync(userId)).ToList().Count;
 
             await _groceryRepository.AddAsync(grocery);
-            
+
             // Act
             var groceries = await _groceryRepository.GetAllAsync(userId);
 
@@ -365,6 +365,80 @@ namespace KitchenLibTests.IntegrationTests
             var user2Groceries = await _groceryRepository.GetAllAsync(userId2);
 
             Assert.HasCount(expectedCount, user2Groceries.Where(g => g.UserId == userId1));
+        }
+
+        [TestMethod]
+        public async Task DeleteAsync_user1TryingToDeleteUser2Grocery_ReturnsNull()
+        {
+            // Arrange
+            int userId1 = userIds[0];
+            int userId2 = userIds[1];
+            Grocery grocery1 = new Grocery
+            {
+                Id = 1,
+                Name = "Milk",
+                Barcode = "123444211",
+                Quantity = 1,
+                Ingredient = "Milk",
+                Category = "Dairy",
+                UserId = userId1
+            };
+            Grocery grocery2 = new Grocery
+            {
+                Id = 1,
+                Name = "NotMilk",
+                Barcode = "6343112",
+                Quantity = 1,
+                Ingredient = "Definitely not Milk",
+                Category = "Also not Dairy",
+                UserId = userId2
+            };
+
+            grocery1.Id = (await _groceryRepository.AddAsync(grocery1)).Id;
+            grocery2.Id = (await _groceryRepository.AddAsync(grocery2)).Id;
+
+            // Act
+            var deletedGrocery = await _groceryRepository.DeleteAsync(grocery2.Id, userId1);
+
+            // Assert
+            Assert.IsNull(deletedGrocery);
+        }
+
+        [TestMethod]
+        public async Task UpdateAsync_user1TryingToUpdateUser2Grocery_ReturnsNull()
+        {
+            // Arrange
+            int userId1 = userIds[0];
+            int userId2 = userIds[1];
+            Grocery grocery1 = new Grocery
+            {
+                Id = 1,
+                Name = "Milk",
+                Barcode = "123444211",
+                Quantity = 1,
+                Ingredient = "Milk",
+                Category = "Dairy",
+                UserId = userId1
+            };
+            Grocery grocery2 = new Grocery
+            {
+                Id = 1,
+                Name = "NotMilk",
+                Barcode = "6343112",
+                Quantity = 1,
+                Ingredient = "Definitely not Milk",
+                Category = "Also not Dairy",
+                UserId = userId2
+            };
+
+            grocery1.Id = (await _groceryRepository.AddAsync(grocery1)).Id;
+            grocery2.Id = (await _groceryRepository.AddAsync(grocery2)).Id;
+
+            // Act
+            var updatedGrocery = await _groceryRepository.UpdateAsync(grocery2.Id, grocery1, userId1);
+
+            // Assert
+            Assert.IsNull(updatedGrocery);
         }
     }
 }
