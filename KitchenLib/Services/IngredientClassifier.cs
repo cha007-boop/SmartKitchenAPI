@@ -1,4 +1,5 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
+using KitchenLib.Interfaces.Services;
 using KitchenLib.Models;
 
 namespace KitchenLib.Services;

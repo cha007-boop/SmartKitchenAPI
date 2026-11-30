@@ -1,12 +1,8 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
 using KitchenLib.Models;
 using Microsoft.Data.SqlClient;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Text;
-using KitchenLib.Interfaces;
-using KitchenLib.Models;
 
 namespace KitchenLib.Repositories
 {
@@ -20,7 +16,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Ingredient", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Ingredients", connection);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -37,7 +33,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Ingredient WHERE Id = @Id", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Ingredients WHERE Id = @Id", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 if (await reader.ReadAsync())

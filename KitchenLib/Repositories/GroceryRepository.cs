@@ -1,4 +1,4 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
 using KitchenLib.Models;
 using Microsoft.Data.SqlClient;
 using System;
@@ -29,14 +29,15 @@ namespace KitchenLib.Repositories
             {
                 await connection.OpenAsync();
 
-                SqlCommand command = new SqlCommand(@"INSERT INTO Grocery (Barcode, Name, Quantity, Ingredient, Category)
-                    VALUES (@Barcode, @Name, @Quantity, @Ingredient, @Category)
+                SqlCommand command = new SqlCommand(@"INSERT INTO Groceries (Barcode, Name, Quantity, Ingredient, Category, UserId)
+                    VALUES (@Barcode, @Name, @Quantity, @Ingredient, @Category, @UserId)
                     SELECT CAST(SCOPE_IDENTITY() AS INT)", connection);
                 command.Parameters.AddWithValue("@Barcode", (string.IsNullOrWhiteSpace(grocery.Barcode) ? DBNull.Value: grocery.Barcode));
                 command.Parameters.AddWithValue("@Name", grocery.Name);
                 command.Parameters.AddWithValue("@Quantity", grocery.Quantity);
                 command.Parameters.AddWithValue("@Ingredient", (string.IsNullOrWhiteSpace(grocery.Ingredient) ? DBNull.Value : grocery.Ingredient));
                 command.Parameters.AddWithValue("@Category", (string.IsNullOrWhiteSpace(grocery.Category) ? DBNull.Value : grocery.Category));
+                command.Parameters.AddWithValue("@UserId", grocery.UserId);
 
                 var result = await command.ExecuteScalarAsync();
                 grocery.Id = Convert.ToInt32(result);
@@ -45,9 +46,9 @@ namespace KitchenLib.Repositories
             }
         }
 
-        public async Task<Grocery?> DeleteAsync(int id)
+        public async Task<Grocery?> DeleteAsync(int id, int userId)
         {
-            Grocery? grocery = await GetByIdAsync(id);
+            Grocery? grocery = await GetByIdAsync(id, userId);
             if (grocery == null) return null;
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -55,26 +56,23 @@ namespace KitchenLib.Repositories
                 await connection.OpenAsync();
 
                 SqlCommand command = new SqlCommand(
-                    @"UPDATE Grocery SET Quantity = Quantity - 1 WHERE Id = @Id AND Quantity > 0", connection);
+                    @"DELETE FROM Groceries WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
+                command.Parameters.AddWithValue("@UserId", userId);
                 int rowsUpdated = await command.ExecuteNonQueryAsync();
-
-                if (rowsUpdated > 0)
-                {
-                    grocery.Quantity -= 1;
-                }
             }
 
             return grocery;
         }
 
-        public async Task<IEnumerable<Grocery>> GetAllAsync()
+        public async Task<IEnumerable<Grocery>> GetAllAsync(int userId)
         {
             List<Grocery> groceries = new List<Grocery>();
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Groceries WHERE UserId = @UserId", connection);
+                command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -85,14 +83,15 @@ namespace KitchenLib.Repositories
             return groceries;
         }
 
-        public async Task<Grocery?> GetByBarcodeAsync(string barcode)
+        public async Task<Grocery?> GetByBarcodeAsync(string barcode, int userId)
         {
             Grocery? grocery = null;
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE Barcode = @Barcode", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Groceries WHERE Barcode = @Barcode AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Barcode", barcode);
+                command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 
                 if (await reader.ReadAsync())
@@ -103,14 +102,15 @@ namespace KitchenLib.Repositories
             }
         }
 
-        public async Task<Grocery?> GetByIdAsync(int id)
+        public async Task<Grocery?> GetByIdAsync(int id, int userId)
         {
             Grocery? grocery = null;
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"SELECT * FROM Grocery WHERE Id = @Id", connection);
+                SqlCommand command = new SqlCommand(@"SELECT * FROM Groceries WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
+                command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
                 {
@@ -121,21 +121,22 @@ namespace KitchenLib.Repositories
         }
 
 
-        public async Task<Grocery?> UpdateAsync(int id, Grocery grocery)
+        public async Task<Grocery?> UpdateAsync(int id, Grocery grocery, int userId)
         {
-            Grocery? groceryToUpdate = await GetByIdAsync(id);
+            Grocery? groceryToUpdate = await GetByIdAsync(id, userId);
             if (groceryToUpdate == null) return null;
 
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand(@"UPDATE Grocery SET Name = @Name, Barcode = @Barcode, Quantity = @Quantity, Ingredient = @Ingredient, Category = @Category WHERE Id = @Id", connection);
+                SqlCommand command = new SqlCommand(@"UPDATE Groceries SET Name = @Name, Barcode = @Barcode, Quantity = @Quantity, Ingredient = @Ingredient, Category = @Category WHERE Id = @Id AND UserId = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@Name", grocery.Name);
                 command.Parameters.AddWithValue("@Barcode", grocery.Barcode ?? "");
                 command.Parameters.AddWithValue("@Quantity", grocery.Quantity);
                 command.Parameters.AddWithValue("@Ingredient", grocery.Ingredient ?? "");
                 command.Parameters.AddWithValue("@Category", grocery.Category ?? "");
+                command.Parameters.AddWithValue("@UserId", userId);
                 await command.ExecuteNonQueryAsync();
             }
 
@@ -151,32 +152,10 @@ namespace KitchenLib.Repositories
                 Barcode = reader.IsDBNull("Barcode") ? null : reader.GetString("Barcode"),
                 Quantity = reader.GetInt32("Quantity"),
                 Ingredient = reader.IsDBNull("Ingredient") ? null : reader.GetString("Ingredient"),
-                Category = reader.IsDBNull("Category") ? null : reader.GetString("Category")
+                Category = reader.IsDBNull("Category") ? null : reader.GetString("Category"),
+                UserId = reader.IsDBNull("UserId") ? 0 : reader.GetInt32("UserId")
             };
             return grocery;
         }
-
-        //public async Task<Grocery?> AddQuantityAsync(int id)
-        //{
-        //    Grocery? grocery = await GetByIdAsync(id);
-        //    if (grocery == null) return null;
-
-        //    using (SqlConnection connection = new SqlConnection(_connectionString))
-        //    {
-        //        await connection.OpenAsync();
-
-        //        SqlCommand command = new SqlCommand(
-        //            @"UPDATE Grocery SET Quantity = Quantity + 1 WHERE Id = @Id", connection);
-        //        command.Parameters.AddWithValue("@Id", id);
-        //        int rowsUpdated = await command.ExecuteNonQueryAsync();
-
-        //        if (rowsUpdated > 0)
-        //        {
-        //            grocery.Quantity += 1;
-        //        }
-        //    }
-
-        //    return grocery;
-        //}
     }
 }

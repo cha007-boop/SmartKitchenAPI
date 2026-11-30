@@ -9,6 +9,7 @@
         public int Quantity { get; set; }
         public string? Ingredient { get; set; }
         public string? Category { get; set; }
+        public int UserId { get; set; }
         #endregion
 
         #region Constructors
@@ -20,8 +21,9 @@
             Quantity = 0;
             Ingredient = null;
             Category = null;
+            UserId = 0;
         }
-        public Grocery(int id, string? barcode, string name, int quantity, string? ingredient, string? category)
+        public Grocery(int id, string? barcode, string name, int quantity, string? ingredient, string? category, int userId)
         {
             Id = id;
             Barcode = barcode;
@@ -29,6 +31,7 @@
             Quantity = quantity;
             Ingredient = ingredient;
             Category = category;
+            UserId = userId;
         }
         #endregion
 

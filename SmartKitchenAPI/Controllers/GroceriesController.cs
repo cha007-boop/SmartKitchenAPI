@@ -1,13 +1,17 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
+using KitchenLib.Interfaces.Services;
 using KitchenLib.Models;
 using KitchenLib.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SmartKitchenAPI.Models;
+using System.Security.Claims;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace SmartKitchenAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class GroceriesController : ControllerBase
@@ -31,7 +35,12 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<IEnumerable<Grocery>>> Get()
         {
-            var groceries = (await _groceryService.GetAllAsync()).ToList();
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var groceries = (await _groceryService.GetAllAsync(userId)).ToList();
             if (groceries.Count == 0)
             {
                 return NotFound();
@@ -99,9 +108,15 @@ namespace SmartKitchenAPI.Controllers
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<Grocery> Get(int id)
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<Grocery>> Get(int id)
         {
-            var grocery = _groceryService.GetByIdAsync(id).Result;
+            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var grocery = await _groceryService.GetByIdAsync(id, userId);
             if (grocery == null)
             {
                 return NotFound();
@@ -114,11 +129,17 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Grocery>> Post([FromBody] ScanRequestDTO scanRequestDto)
         {
             try
             {
-                var grocery = await _groceryService.ProcessScanAsync(scanRequestDto.Barcode, scanRequestDto.Mode);
+                _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+
+                if (userId == 0)
+                    return Unauthorized();
+
+                var grocery = await _groceryService.ProcessScanAsync(scanRequestDto.Barcode, scanRequestDto.Mode, userId);
                 return Ok(grocery);
             }
             catch (HttpRequestException ex)
@@ -144,9 +165,15 @@ namespace SmartKitchenAPI.Controllers
         [HttpPost("Manuel")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Grocery>> ManuelPost([FromBody] ManualGroceryRequestDTO request)
         {
-            var grocery = await _groceryService.ManuelAddAsync(request.Name, request.Ingredient, request.Quantity);
+            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var grocery = await _groceryService.ManuelAddAsync(request.Name, request.Ingredient, request.Quantity, userId);
             if (grocery == null)
             {
                 return NotFound();
@@ -159,10 +186,16 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async  Task<ActionResult<Grocery>> Put(int id, [FromBody] GroceryDTO groceryDTO)
         {
             try
             {
+                _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+
+                if (userId == 0)
+                    return Unauthorized();
+                
                 Grocery? grocery = await _groceryService.UpdateAsync(id, new Grocery
                 {
                     Id = id,
@@ -170,7 +203,7 @@ namespace SmartKitchenAPI.Controllers
                     Barcode = groceryDTO.Barcode,
                     Quantity = groceryDTO.Quantity,
                     Ingredient = groceryDTO.Ingredient
-                });
+                }, userId);
                 if (grocery == null)
                 {
                     return NotFound();
@@ -191,9 +224,15 @@ namespace SmartKitchenAPI.Controllers
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Grocery>> Delete(int id)
         {
-            Grocery? grocery = await _groceryRepository.DeleteAsync(id);
+            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            Grocery? grocery = await _groceryRepository.DeleteAsync(id, userId);
             if (grocery == null)
             {
                 return NotFound();

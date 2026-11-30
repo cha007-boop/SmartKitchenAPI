@@ -1,4 +1,5 @@
-﻿using KitchenLib.Interfaces;
+﻿using KitchenLib.Interfaces.Repositories;
+using KitchenLib.Interfaces.Services;
 using KitchenLib.Models;
 using System;
 using System.Collections.Generic;
@@ -22,15 +23,15 @@ namespace KitchenLib.Services
             _ingredientClassifier = ingredientClassifier;
         }
 
-        public async Task<Grocery?> ProcessScanAsync(string barcode, ScanMode mode)
+        public async Task<Grocery?> ProcessScanAsync(string barcode, ScanMode mode, int userId)
         {
-            Grocery? grocery = await _groceryRepository.GetByBarcodeAsync(barcode);
+            Grocery? grocery = await _groceryRepository.GetByBarcodeAsync(barcode, userId);
             if (mode == ScanMode.Add)
             {
                 if (grocery != null)
                 {
                     grocery.Quantity += 1;
-                    await _groceryRepository.UpdateAsync(grocery.Id, grocery);
+                    await _groceryRepository.UpdateAsync(grocery.Id, grocery, userId);
                 }
                 else
                 {
@@ -69,14 +70,12 @@ namespace KitchenLib.Services
                             Name = productInfo.Name,
                             Quantity = 1,
                             Ingredient = ingredient?.Name,
-                            Category = productInfo?.Categories
+                            Category = productInfo?.Categories,
+                            UserId = userId
                         };
 
                         await _groceryRepository.AddAsync(grocery);
                     }
-
-
-                    
                 }
             }
             else if (mode == ScanMode.Subtract)
@@ -84,21 +83,21 @@ namespace KitchenLib.Services
                 if (grocery != null && grocery.Quantity > 0)
                 {
                     grocery.Quantity -= 1;
-                    await _groceryRepository.UpdateAsync(grocery.Id, grocery);
+                    await _groceryRepository.UpdateAsync(grocery.Id, grocery, userId);
                 }
                 else { throw new ArgumentException("Grocery not found or insufficient quantity."); }
             }
             return grocery;
         }
-        public Task<Grocery?> GetByIdAsync(int id)
+        public Task<Grocery?> GetByIdAsync(int id, int userId)
         {
-            return _groceryRepository.GetByIdAsync(id);
+            return _groceryRepository.GetByIdAsync(id, userId);
         }
-        public Task<IEnumerable<Grocery>> GetAllAsync()
+        public Task<IEnumerable<Grocery>> GetAllAsync(int userId)
         {
-            return _groceryRepository.GetAllAsync();
+            return _groceryRepository.GetAllAsync(userId);
         }
-        public async Task<Grocery> ManuelAddAsync(string name, string ingredient, int quantity)
+        public async Task<Grocery> ManuelAddAsync(string name, string ingredient, int quantity, int userId)
         {
             ProductInfo productInfo = new ProductInfo { Barcode = "", Brand = "", Categories = ingredient, Name = name };
 
@@ -115,9 +114,9 @@ namespace KitchenLib.Services
             return await _groceryRepository.AddAsync(new Grocery { Ingredient = ingredientResult.Name, Name = name, Quantity = quantity });
         }
 
-        public async Task<Grocery?> UpdateAsync(int id, Grocery updatedGrocery)
+        public async Task<Grocery?> UpdateAsync(int id, Grocery updatedGrocery, int userId)
         {
-            Grocery? existingGrocery = await _groceryRepository.GetByIdAsync(id);
+            Grocery? existingGrocery = await _groceryRepository.GetByIdAsync(id, userId);
             if (existingGrocery == null)
             {
                 return null;
@@ -137,14 +136,12 @@ namespace KitchenLib.Services
                 ingredient = updatedGrocery.Ingredient;
             }
 
-
-
             existingGrocery.Name = updatedGrocery.Name;
             existingGrocery.Barcode = updatedGrocery.Barcode ?? existingGrocery.Barcode;
             existingGrocery.Quantity = updatedGrocery.Quantity;
             existingGrocery.Ingredient = ingredient;
             existingGrocery.Category = updatedGrocery.Category ?? existingGrocery.Category;
-            return await _groceryRepository.UpdateAsync(id, existingGrocery);
+            return await _groceryRepository.UpdateAsync(id, existingGrocery, userId);
         }
 
     }
