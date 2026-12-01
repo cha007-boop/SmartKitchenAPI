@@ -1,4 +1,6 @@
-﻿using KitchenLib.Models;
+﻿using KitchenLib.Interfaces.Repositories;
+using KitchenLib.Interfaces.Services;
+using KitchenLib.Models;
 using KitchenLib.Services;
 using KitchenLibTests.Fakes;
 using System;
@@ -10,30 +12,141 @@ namespace KitchenLibTests.UnitTests
     [TestClass]
     public class UserServiceTests
     {
+        private IUserService _userService;
+
+        [TestInitialize]
+        public void TestInitialize()
+        {
+            var userRepository = new FakeUserRepository();
+            _userService = new UserService(userRepository);
+        }
+
         [TestMethod]
-        public async Task RegisterAsync_ValidUser_ReturnsUser()
+        [DataRow("testuser", "password123", "test@example.com")]
+        [DataRow("testuser3", "VerySecUrEasda", "")]
+        public async Task RegisterAsync_ValidUser_ReturnsUser(string username, string password, string email)
         {
             // Arrange
-            var repository = new FakeUserRepository();
-            var service = new UserService(repository);
+            User userToAdd = new User
+            {
+                Username = username,
+                Email = email
+            };
 
             // Act
-            User result = await service.RegisterAsync(
-                "testuser",
-                "password123",
-                "test@example.com"
-            );
+            User result = await _userService.RegisterAsync(userToAdd.Username, password, userToAdd.Email);
 
             // Assert
             Assert.IsNotNull(result);
             Assert.AreEqual(1, result.Id);
-            Assert.AreEqual("testuser", result.Username);
-            Assert.AreEqual("test@example.com", result.Email);
-            Assert.AreNotEqual("password123", result.PasswordHash);
+            Assert.AreEqual(username, result.Username);
+            Assert.AreEqual(email, result.Email);
+        }
 
-            Assert.IsTrue(
-                BCrypt.Net.BCrypt.Verify("password123", result.PasswordHash)
-            );
+        [TestMethod]
+        public async Task RegisterAsync_TakenUsername_ThrowsInvalidOperationException()
+        {
+            // Arrange
+            User user1 = new User
+            {
+                Username = "Test",
+                Email = "test@example.com"
+            };
+            User user2 = new User
+            {
+                Username = user1.Username,
+                Email = "test@example.com"
+            };
+            string password1 = "password";
+            string password2 = "betterPassword";
+
+            await _userService.RegisterAsync(user1.Username, password1, user1.Email);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await _userService.RegisterAsync(user2.Username, password2, user2.Email));
+        }
+
+        [TestMethod]
+        public async Task RegisterAsync_TakenEmail_ThrowsInvalidOperationException()
+        {
+            // Arrange
+            User user1 = new User
+            {
+                Username = "Test",
+                Email = "test@example.com"
+            };
+            User user2 = new User
+            {
+                Username = "Test2",
+                Email = user1.Email
+            };
+            string password1 = "password";
+            string password2 = "betterPassword";
+
+            await _userService.RegisterAsync(user1.Username, password1, user1.Email);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await _userService.RegisterAsync(user2.Username, password2, user2.Email));
+        }
+
+        [TestMethod]
+        [DataRow("password")]
+        public async Task RegisterAsync_PasswordIsHashed(string password)
+        {
+            // Act
+            User result = await _userService.RegisterAsync("testuser", "test@example.com", password);
+
+            // Assert
+            Assert.AreNotEqual(password, result.PasswordHash);
+            Assert.IsTrue(BCrypt.Net.BCrypt.Verify("password123", result.PasswordHash));
+        }
+
+        [TestMethod]
+        [DataRow("username", "password")]
+        public async Task AuthenticateAsync_ValidCredentials_ReturnsUser(string username, string password)
+        {
+            // Arrange
+            await _userService.RegisterAsync(username, password);
+
+            // Act
+            User? user = await _userService.AuthenticateAsync(username, password);
+
+            // Assert
+            Assert.IsNotNull(user);
+            Assert.AreEqual(username, user.Username);
+
+        }
+
+        [TestMethod]
+        public async Task AuthenticateAsync_IncorrectPassword_ReturnsNull()
+        {
+            // Arrange 
+            string username = "username";
+            string password = "password";
+            await _userService.RegisterAsync(username, password);
+
+            // Act 
+            User? user = await _userService.AuthenticateAsync(username, password + "WRONG");
+
+            // Assert
+            Assert.IsNull(user);
+        }
+
+        [TestMethod]
+        public async Task AuthenticateAsync_IncorrectUsername_ReturnsNull()
+        {
+            // Arrange 
+            string username = "username";
+            string password = "password";
+            await _userService.RegisterAsync(username, password);
+
+            // Act 
+            User? user = await _userService.AuthenticateAsync(username + "WRONG", password);
+
+            // Assert
+            Assert.IsNull(user);
         }
     }
 }

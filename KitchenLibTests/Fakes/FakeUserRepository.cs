@@ -20,7 +20,7 @@ namespace KitchenLibTests.Fakes
         public Task<User?> GetByUsernameAsync(string username)
         {
             User? user = _users.FirstOrDefault(
-                u => u.Username == username
+                u => u.Username.Equals(username, StringComparison.OrdinalIgnoreCase)
             );
 
             return Task.FromResult(user);
@@ -31,6 +31,14 @@ namespace KitchenLibTests.Fakes
             user.Id = _nextId++;
 
             _users.Add(user);
+
+            return Task.FromResult(user);
+        }
+        public Task<User?> GetByEmailAsync(string email)
+        {
+            User? user = _users.FirstOrDefault(
+                u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)
+            );
 
             return Task.FromResult(user);
         }
