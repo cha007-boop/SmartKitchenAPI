@@ -82,7 +82,12 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<IEnumerable<Recipe>> GetRecipes()
         {
-            var recipes = _recipeRepository.GetAllAsync().Result.ToList();
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var recipes = _recipeRepository.GetAllAsync(userId).Result.ToList();
             if (recipes.Count == 0)
             {
                 return NotFound();
@@ -96,7 +101,12 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<Recipe> GetRecipe(int id)
         {
-            var recipe = _recipeRepository.GetByIdAsync(id).Result;
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var recipe = _recipeRepository.GetByIdAsync(id, userId).Result;
             if (recipe == null)
             {
                 return NotFound();
