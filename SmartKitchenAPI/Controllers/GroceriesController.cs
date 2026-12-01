@@ -76,44 +76,6 @@ namespace SmartKitchenAPI.Controllers
             return Ok(ingredient);
         }
 
-        // Get api/<GroceriesController>/recipes
-        [HttpGet("recipes")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<IEnumerable<Recipe>> GetRecipes()
-        {
-            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-            if (userId == 0)
-                return Unauthorized();
-
-            var recipes = _recipeRepository.GetAllAsync(userId).Result.ToList();
-            if (recipes.Count == 0)
-            {
-                return NotFound();
-            }
-            return Ok(recipes);
-        }
-
-        // Get api/<GroceriesController>/recipes/{id}
-        [HttpGet("recipes/{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<Recipe> GetRecipe(int id)
-        {
-            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-            if (userId == 0)
-                return Unauthorized();
-
-            var recipe = _recipeRepository.GetByIdAsync(id, userId).Result;
-            if (recipe == null)
-            {
-                return NotFound();
-            }
-            return Ok(recipe);
-        }
-
         // GET api/<GroceriesController>/5
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
