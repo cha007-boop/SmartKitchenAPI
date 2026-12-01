@@ -44,7 +44,7 @@ namespace KitchenLib.Services
             var user = new User
             {
                 Username = username,
-                Email = email,
+                Email = email ?? string.Empty,
                 PasswordHash = passwordHash
             };
 
