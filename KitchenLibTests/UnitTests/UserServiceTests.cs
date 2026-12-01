@@ -96,11 +96,11 @@ namespace KitchenLibTests.UnitTests
         public async Task RegisterAsync_PasswordIsHashed(string password)
         {
             // Act
-            User result = await _userService.RegisterAsync("testuser", "test@example.com", password);
+            User result = await _userService.RegisterAsync("testuser", password, "example@example.com");
 
             // Assert
             Assert.AreNotEqual(password, result.PasswordHash);
-            Assert.IsTrue(BCrypt.Net.BCrypt.Verify("password123", result.PasswordHash));
+            Assert.IsTrue(BCrypt.Net.BCrypt.Verify(password, result.PasswordHash));
         }
 
         [TestMethod]
