@@ -9,6 +9,7 @@ namespace KitchenLib.Interfaces.Repositories
     {
         Task<User?> GetByIdAsync(int id);
         Task<User?> GetByUsernameAsync(string username);
+        Task<User?> GetByEmailAsync(string username);
         Task<User> AddAsync(User user);
     }
 }

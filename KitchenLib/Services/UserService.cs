@@ -39,12 +39,19 @@ namespace KitchenLib.Services
             if (existingUser != null)
                 throw new InvalidOperationException("Username already exists.");
 
+            if (email != null)
+            {
+                existingUser = await _userRepository.GetByEmailAsync(email);
+                if (existingUser != null)
+                    throw new InvalidOperationException("Email already exists.");
+            }
+
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
 
             var user = new User
             {
                 Username = username,
-                Email = email,
+                Email = email ?? string.Empty,
                 PasswordHash = passwordHash
             };
 
