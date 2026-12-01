@@ -61,5 +61,20 @@ namespace KitchenLib.Repositories
                 return user;
             }
         }
+        public async Task<User?> GetByEmailAsync(string email)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                string query = """
+                    SELECT Id, Username, Email, PasswordHash
+                    FROM Users 
+                    WHERE Email = @Email
+                    """;
+
+                var user = await connection.QueryFirstOrDefaultAsync<User>(query, new { Email = email });
+
+                return user;
+            }
+        }
     }
 }
