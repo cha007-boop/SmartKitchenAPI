@@ -7,10 +7,11 @@ namespace KitchenLib.Interfaces.Repositories
 {
     public interface IRecipeRepository
     {
-        Task<Recipe?> GetByIdAsync(int id);
-        Task<IEnumerable<Recipe>> GetAllAsync();
+        Task<Recipe?> GetByIdAsync(int id, int userId);
+        Task<IEnumerable<Recipe>> GetAllAsync(int userId);
         Task<Recipe> AddAsync(Recipe recipe);
-        Task<Recipe?> UpdateAsync(int id, Recipe recipe);
-        Task<Recipe?> DeleteAsync(int id);
+        Task<Recipe?> UpdateAsync(int id, int userId, Recipe recipe);
+        Task<Recipe?> DeleteAsync(int id, int userId);
     }
 }
+    

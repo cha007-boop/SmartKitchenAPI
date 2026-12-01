@@ -1,11 +1,14 @@
 ﻿using KitchenLib.Interfaces.Repositories;
-using Microsoft.AspNetCore.Mvc;
 using KitchenLib.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace SmartKitchenAPI.Controllers
 {
-    [Route("api/[controller]")]
+    [Authorize]
     [ApiController]
+    [Route("api/[controller]")]
     public class RecipesController : ControllerBase
     {
         private readonly IRecipeRepository _recipeRepository;
@@ -19,9 +22,15 @@ namespace SmartKitchenAPI.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<IEnumerable<Recipe>>> Get()
         {
-            var recipes = (await _recipeRepository.GetAllAsync()).ToList();
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var recipes = (await _recipeRepository.GetAllAsync(userId)).ToList();
 
             if (recipes.Count == 0)
             {
@@ -32,12 +41,18 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // GET: api/recipes/5
-        [HttpGet("recipes/{id}")]
+        [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Recipe>> Get(int id)
         {
-            var recipe = await _recipeRepository.GetByIdAsync(id);
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var recipe = await _recipeRepository.GetByIdAsync(id, userId);
 
             if (recipe is null)
             {
@@ -48,11 +63,17 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // POST: api/recipes/Manuel
-        [HttpPost("Manuel")]
+        [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Recipe>> ManuelPost([FromBody] Recipe recipe)
         {
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
             var createdRecipe = await _recipeRepository.AddAsync(recipe);
             if (createdRecipe == null)
             {
@@ -65,12 +86,18 @@ namespace SmartKitchenAPI.Controllers
         [HttpPut("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Recipe>> Put(int id, [FromBody] Recipe recipe)
         {
             try
             {
-                var updatedRecipe = await _recipeRepository.UpdateAsync(id, recipe);
+                int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+                if (userId == 0)
+                    return Unauthorized();
+
+                var updatedRecipe = await _recipeRepository.UpdateAsync(id, userId, recipe);
 
                 if (updatedRecipe is null)
                 {
@@ -87,10 +114,16 @@ namespace SmartKitchenAPI.Controllers
         // DELETE: api/recipes/5
         [HttpDelete("id")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Recipe>> Delete(int id)
         {
-            var deletedRecipe = await _recipeRepository.DeleteAsync(id);
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+                return Unauthorized();
+
+            var deletedRecipe = await _recipeRepository.DeleteAsync(id, userId);
 
             if (deletedRecipe is null)
             {

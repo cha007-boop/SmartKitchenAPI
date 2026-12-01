@@ -17,13 +17,14 @@ namespace KitchenLib.Repositories
             _connectionString = connectionString;
         }
 
-        public async Task<IEnumerable<Recipe>> GetAllAsync()
+        public async Task<IEnumerable<Recipe>> GetAllAsync(int userId)
         {
             List<Recipe> recipes = new List<Recipe>();
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipes", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE UserId = @UserId", connection);
+                command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -34,13 +35,14 @@ namespace KitchenLib.Repositories
             return recipes;
         }
 
-        public async Task<Recipe?> GetByIdAsync(int id)
+        public async Task<Recipe?> GetByIdAsync(int id, int userId)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id AND UserID = @UserId", connection);
                 command.Parameters.AddWithValue("@Id", id);
+                command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
                 {
@@ -145,13 +147,13 @@ namespace KitchenLib.Repositories
             return recipe;
         }
 
-        public async Task<Recipe?> UpdateAsync(int id, Recipe recipe)
+        public async Task<Recipe?> UpdateAsync(int id, int userId, Recipe recipe)
         {
             int ingredientCount = recipe.IngredientStrings.Count;
             ArgumentNullException.ThrowIfNull(recipe);
             ValidateRecipe(recipe);
 
-            var existingRecipe = await GetByIdAsync(id);
+            var existingRecipe = await GetByIdAsync(id, userId);
             if (existingRecipe is null)
             {
                 return null;
@@ -195,9 +197,9 @@ namespace KitchenLib.Repositories
             return recipe;
         }
 
-        public async Task<Recipe?> DeleteAsync(int id)
+        public async Task<Recipe?> DeleteAsync(int id, int userId)
         {
-            var recipe = await GetByIdAsync(id);
+            var recipe = await GetByIdAsync(id, userId);
             if (recipe is null)
             {
                 return null;
@@ -207,10 +209,12 @@ namespace KitchenLib.Repositories
             await connection.OpenAsync();
 
             using var command = new SqlCommand(
-                "DELETE FROM Recipes WHERE Id = @Id",
-                connection);
+                "DELETE FROM Recipes " +
+                "WHERE Id = @Id " +
+                "AND UserId = @UserId", connection);
 
             command.Parameters.AddWithValue("@Id", id);
+            command.Parameters.AddWithValue("@UserId", userId);
             await command.ExecuteNonQueryAsync();
 
             return recipe;
