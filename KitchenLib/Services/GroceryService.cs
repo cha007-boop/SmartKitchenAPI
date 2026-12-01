@@ -97,6 +97,7 @@ namespace KitchenLib.Services
         {
             return _groceryRepository.GetAllAsync(userId);
         }
+
         public async Task<Grocery> ManuelAddAsync(string name, string ingredient, int quantity, int userId)
         {
             ProductInfo productInfo = new ProductInfo { Barcode = "", Brand = "", Categories = ingredient, Name = name };
@@ -111,7 +112,13 @@ namespace KitchenLib.Services
                 ingredientResult = new Ingredient { Id = 0, Name = ingredient };
             }
 
-            return await _groceryRepository.AddAsync(new Grocery { Ingredient = ingredientResult.Name, Name = name, Quantity = quantity });
+            return await _groceryRepository.AddAsync(new Grocery
+            {
+                Ingredient = ingredientResult.Name,
+                Name = name,
+                Quantity = quantity,
+                UserId = userId
+            });
         }
 
         public async Task<Grocery?> UpdateAsync(int id, Grocery updatedGrocery, int userId)
