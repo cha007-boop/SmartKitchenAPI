@@ -111,7 +111,7 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Grocery>> Get(int id)
         {
-            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             if (userId == 0)
                 return Unauthorized();
@@ -134,7 +134,7 @@ namespace SmartKitchenAPI.Controllers
         {
             try
             {
-                _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+                int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
                 if (userId == 0)
                     return Unauthorized();
@@ -168,7 +168,7 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Grocery>> ManuelPost([FromBody] ManualGroceryRequestDTO request)
         {
-            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             if (userId == 0)
                 return Unauthorized();
@@ -191,7 +191,7 @@ namespace SmartKitchenAPI.Controllers
         {
             try
             {
-                _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+                int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
                 if (userId == 0)
                     return Unauthorized();
@@ -227,7 +227,7 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<ActionResult<Grocery>> Delete(int id)
         {
-            _ = int.TryParse(User.FindFirstValue("sub"), out int userId);
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             if (userId == 0)
                 return Unauthorized();
