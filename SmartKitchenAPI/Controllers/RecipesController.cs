@@ -67,7 +67,7 @@ namespace SmartKitchenAPI.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public async Task<ActionResult<Recipe>> ManuelPost([FromBody] Recipe recipe)
+        public async Task<ActionResult<Recipe>> Post([FromBody] Recipe recipe)
         {
             int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
