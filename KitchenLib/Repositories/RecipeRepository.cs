@@ -23,7 +23,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipe", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes", connection);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
@@ -39,7 +39,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipe WHERE Id = @Id", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 if (await reader.ReadAsync())
@@ -52,6 +52,7 @@ namespace KitchenLib.Repositories
 
         private Recipe MapReaderToRecipe(SqlDataReader reader)
         {
+
             List<string> ingredientStrings = new List<string>();
             List<string> measures = new List<string>();
             for (int i = 1; i <= 20; i++)
@@ -90,6 +91,7 @@ namespace KitchenLib.Repositories
         }
         public async Task<Recipe> AddAsync(Recipe recipe)
         {
+            int ingredientCount = recipe.IngredientStrings.Count;
             ArgumentNullException.ThrowIfNull(recipe);
             ValidateRecipe(recipe);
 
@@ -119,7 +121,7 @@ namespace KitchenLib.Repositories
                 "@YoutubeUrl"
             };
 
-            for (var i = 1; i <= 20; i++)
+            for (var i = 1; i <= ingredientCount; i++)
             {
                 columns.Add($"strIngredient{i}");
                 columns.Add($"strMeasure{i}");
@@ -128,7 +130,7 @@ namespace KitchenLib.Repositories
             }
 
             var sql = $"""
-                INSERT INTO Recipe ({string.Join(", ", columns)})
+                INSERT INTO Recipes ({string.Join(", ", columns)})
                 VALUES ({string.Join(", ", parameters)});
                 SELECT CAST(SCOPE_IDENTITY() AS INT);
             """;
@@ -145,6 +147,7 @@ namespace KitchenLib.Repositories
 
         public async Task<Recipe?> UpdateAsync(int id, Recipe recipe)
         {
+            int ingredientCount = recipe.IngredientStrings.Count;
             ArgumentNullException.ThrowIfNull(recipe);
             ValidateRecipe(recipe);
 
@@ -167,14 +170,14 @@ namespace KitchenLib.Repositories
                 "YoutubeUrl = @YoutubeUrl"
             };
 
-            for (var i = 1; i <= 20; i++)
+            for (var i = 1; i <= ingredientCount; i++)
             {
                 assignments.Add($"strIngredient{i} = @Ingredient{i}");
                 assignments.Add($"strMeasure{i} = @Measure{i}");
             }
 
             var sql = $"""
-                UPDATE Recipe
+                UPDATE Recipes
                 SET {string.Join(", ", assignments)}
                 WHERE Id = @Id;
             """;
@@ -204,7 +207,7 @@ namespace KitchenLib.Repositories
             await connection.OpenAsync();
 
             using var command = new SqlCommand(
-                "DELETE FROM Recipe WHERE Id = @Id",
+                "DELETE FROM Recipes WHERE Id = @Id",
                 connection);
 
             command.Parameters.AddWithValue("@Id", id);
@@ -213,10 +216,10 @@ namespace KitchenLib.Repositories
             return recipe;
         }
 
-        private static void AddRecipeParameters(
-            SqlCommand command,
-            Recipe recipe)
+        private static void AddRecipeParameters(SqlCommand command, Recipe recipe)
         {
+            int ingredientCount = recipe.IngredientStrings.Count;
+
             command.Parameters.AddWithValue("@Name", recipe.Name);
             command.Parameters.AddWithValue("@AlternateName", ToDbValue(recipe.AlternateName));
             command.Parameters.AddWithValue("@Category", ToDbValue(recipe.Category));
@@ -227,7 +230,7 @@ namespace KitchenLib.Repositories
             command.Parameters.AddWithValue("@Tags", ToDbValue(recipe.Tags));
             command.Parameters.AddWithValue("@YoutubeUrl", ToDbValue(recipe.YoutubeUrl));
 
-            for (var i = 1; i <= 20; i++)
+            for (var i = 1; i <= ingredientCount; i++)
             {
                 var ingredient = recipe.IngredientStrings.ElementAtOrDefault(i - 1);
                 var measure = recipe.Measures.ElementAtOrDefault(i - 1);
@@ -246,15 +249,15 @@ namespace KitchenLib.Repositories
         {
             if (string.IsNullOrWhiteSpace(recipe.Name))
             {
-                throw new ArgumentException("Recipe name is required.", nameof(recipe));
+                throw new ArgumentException("Recipes name is required.", nameof(recipe));
             }
             if (recipe.IngredientStrings is null || recipe.IngredientStrings.Count > 20)
             {
-                throw new ArgumentException("A recipe must have between 0 and 20 ingredients.", nameof(recipe));
+                throw new ArgumentException("A recipes must have between 0 and 20 ingredients.", nameof(recipe));
             }
             if (recipe.Measures is null || recipe.Measures.Count > 20)
             {
-                throw new ArgumentException("A recipe can have no more than 20 measures.", nameof(recipe));
+                throw new ArgumentException("A recipes can have no more than 20 measures.", nameof(recipe));
             }
         }
 
