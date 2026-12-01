@@ -86,7 +86,18 @@ builder.Services.AddHttpClient<IProductInfoProvider, OpenFoodFactsService>(
         httpClient.BaseAddress = new Uri(baseAddress);
     });
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
-builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
+builder.Services.AddScoped<IRecipeRepository>(serviceProvider =>
+{
+    IConfiguration configuration =
+        serviceProvider.GetRequiredService<IConfiguration>();
+
+    string connectionString =
+        configuration.GetConnectionString("SmartKitchen")
+        ?? throw new InvalidOperationException(
+            "Connection string 'SmartKitchen' was not found.");
+
+    return new RecipeRepository(connectionString);
+});
 
 builder.Services.AddScoped<IUserRepository>(provider =>
     new UserRepository(

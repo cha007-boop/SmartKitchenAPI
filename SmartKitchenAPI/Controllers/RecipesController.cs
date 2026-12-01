@@ -1,7 +1,6 @@
 ﻿using KitchenLib.Interfaces.Repositories;
 using Microsoft.AspNetCore.Mvc;
-
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+using KitchenLib.Models;
 
 namespace SmartKitchenAPI.Controllers
 {
@@ -10,41 +9,95 @@ namespace SmartKitchenAPI.Controllers
     public class RecipesController : ControllerBase
     {
         private readonly IRecipeRepository _recipeRepository;
+
         public RecipesController(IRecipeRepository recipeRepository)
         {
             _recipeRepository = recipeRepository;
-            
         }
-        // GET: api/<RecipesController>
+
+        // GET: api/recipes
         [HttpGet]
-        public IEnumerable<string> Get()
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<IEnumerable<Recipe>>> Get()
         {
-            return new string[] { "value1", "value2" };
+            var recipes = (await _recipeRepository.GetAllAsync()).ToList();
+
+            if (recipes.Count == 0)
+            {
+                return NotFound();
+            }
+
+            return Ok(recipes);
         }
 
-        // GET api/<RecipesController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
+        // GET: api/recipes/5
+        [HttpGet("recipes/{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Recipe>> Get(int id)
         {
-            return "value";
+            var recipe = await _recipeRepository.GetByIdAsync(id);
+
+            if (recipe is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(recipe);
         }
 
-        // POST api/<RecipesController>
-        [HttpPost]
-        public void Post([FromBody] string value)
+        // POST: api/recipes/Manuel
+        [HttpPost("Manuel")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<Recipe>> ManuelPost([FromBody] Recipe recipe)
         {
+            var createdRecipe = await _recipeRepository.AddAsync(recipe);
+            if (createdRecipe == null)
+            {
+                return NotFound();
+            }
+            return Created($"/api/Recipes/{createdRecipe.Id}", createdRecipe);
         }
 
-        // PUT api/<RecipesController>/5
+        // PUT: api/recipes/5
         [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Recipe>> Put(int id, [FromBody] Recipe recipe)
         {
+            try
+            {
+                var updatedRecipe = await _recipeRepository.UpdateAsync(id, recipe);
+
+                if (updatedRecipe is null)
+                {
+                    return NotFound();
+                }
+                return Ok(updatedRecipe);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
-        // DELETE api/<RecipesController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
+        // DELETE: api/recipes/5
+        [HttpDelete("id")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<Recipe>> Delete(int id)
         {
+            var deletedRecipe = await _recipeRepository.DeleteAsync(id);
+
+            if (deletedRecipe is null)
+            {
+                return NotFound();
+            }
+            return Ok(deletedRecipe);
         }
     }
 }
+
