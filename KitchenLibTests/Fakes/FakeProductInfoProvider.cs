@@ -14,7 +14,7 @@ namespace KitchenLibTests.Fakes
             new ProductInfo { Barcode = "987654321", Name = "6 pieces of Chicken", Categories = "Chicken,Chicken breast,poultry"}
         };
 
-        public Task<ProductInfo?> GetByBarcodeAsync(string barcode)
+        public Task<ProductInfo> GetByBarcodeAsync(string barcode)
         {
             ProductInfo? product = _products
                 .FirstOrDefault(p => p.Barcode == barcode);

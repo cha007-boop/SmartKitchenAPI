@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace KitchenLib.Services
 {
@@ -20,22 +21,23 @@ namespace KitchenLib.Services
         }
 
         // Make sure this is only called at most once every 6 seconds to avoid rate limiting issues with the OpenFoodFacts API.
-        public async Task<ProductInfo?> GetByBarcodeAsync(string barcode)
+        public async Task<ProductInfo> GetByBarcodeAsync(string barcode)
         {
             await WaitForRateLimitAsync();
 
-            OpenFoodFactsResponse? response =
-                await _httpClient.GetFromJsonAsync<OpenFoodFactsResponse>(barcode + ".json");
+            var response = await _httpClient.GetAsync(barcode + ".json");
+            response.EnsureSuccessStatusCode();
+            var content = await response.Content.ReadAsStringAsync();
 
-            
-            var keywords = response?.Product?.Keywords.Concat(response?.Product?.CategoriesTags ?? new List<string>()).ToList() ?? new List<string> { "Unknown" };
+            var openFoodFactsResponse = System.Text.Json.JsonSerializer.Deserialize<OpenFoodFactsResponse>(content);
 
+            var keywords = openFoodFactsResponse?.Product?.Keywords.Concat(openFoodFactsResponse?.Product?.CategoriesTags) ?? new List<string> { "Unknown" };
 
             return new ProductInfo
             {
                 Barcode = barcode,
-                Name = response?.Product?.Name ?? "Unknown Product",
-                Brand = response?.Product?.Brands ?? "Unknown",
+                Name = openFoodFactsResponse?.Product?.Name ?? "Unknown Product",
+                Brand = openFoodFactsResponse?.Product?.Brands ?? "Unknown",
                 Categories = string.Join(", ", keywords)
             };
         }

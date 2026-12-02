@@ -67,7 +67,7 @@ namespace KitchenLibTests.UnitTests
         }
 
         [TestMethod]
-        public async Task GetByBarcodeAsync_UnrecognizedBarcode_CreatesPlaceHolderProduct()
+        public async Task GetByBarcodeAsync_UnrecognizedBarcode_ThrowsHttpRequestException()
         {
             // Arrange
             string json = """
@@ -96,7 +96,7 @@ namespace KitchenLibTests.UnitTests
 
             var response = new HttpResponseMessage
             {
-                StatusCode = HttpStatusCode.OK,
+                StatusCode = HttpStatusCode.BadRequest,
                 Content = new StringContent(
                     json,
                     Encoding.UTF8,
@@ -113,15 +113,10 @@ namespace KitchenLibTests.UnitTests
 
             var barcode = "123456789";
 
-            // Act 
-            ProductInfo? result = await openFoodFactsService.GetByBarcodeAsync(barcode);
+            // Act & Assert
+            await Assert.ThrowsAsync<HttpRequestException>(async () => await openFoodFactsService.GetByBarcodeAsync(barcode));
+            
 
-
-            // Assert
-            Assert.IsNotNull(result);
-            Assert.AreEqual("Unknown Product", result.Name);
-            Assert.AreEqual("Unknown", result.Brand);
-            Assert.AreEqual(barcode, result.Barcode);
 
         }
 
