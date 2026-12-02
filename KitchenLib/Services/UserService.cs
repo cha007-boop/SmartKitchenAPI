@@ -39,7 +39,7 @@ namespace KitchenLib.Services
             if (existingUser != null)
                 throw new InvalidOperationException("Username already exists.");
 
-            if (email != null)
+            if (!string.IsNullOrWhiteSpace(email))
             {
                 existingUser = await _userRepository.GetByEmailAsync(email);
                 if (existingUser != null)
