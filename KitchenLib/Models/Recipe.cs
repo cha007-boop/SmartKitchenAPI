@@ -21,6 +21,7 @@ namespace KitchenLib.Models
         public string? ThumbnailUrl { get; set; }
         public string? Tags { get; set; }
         public string? YoutubeUrl { get; set; }
+        public int? UserId { get; set; }
 
         #endregion
 
@@ -38,8 +39,9 @@ namespace KitchenLib.Models
             Instructions = null;
             YoutubeUrl = null;
             Tags = null;
+            UserId = null;
         }
-        public Recipe(int id, string name, string? category, string? area, string? country, string? thumbnailUrl, List<string> ingredientStrings, List<string> measure, string? instructions, string? youtubeUrl, string? tags)
+        public Recipe(int id, string name, string? category, string? area, string? country, string? thumbnailUrl, List<string> ingredientStrings, List<string> measure, string? instructions, string? youtubeUrl, string? tags, int? userId)
         {
             Id = id;
             Name = name;
@@ -52,6 +54,7 @@ namespace KitchenLib.Models
             Instructions = instructions;
             YoutubeUrl = youtubeUrl;
             Tags = tags;
+            UserId = userId;
         }
         #endregion
     }

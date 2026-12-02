@@ -40,7 +40,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id AND UserID = @UserId OR UserId IS NULL", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id AND (UserID = @UserId OR UserId IS NULL)", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
@@ -88,7 +88,8 @@ namespace KitchenLib.Repositories
                 Tags = reader.IsDBNull(reader.GetOrdinal("Tags")) ? null : reader.GetString("Tags"),
                 YoutubeUrl = reader.IsDBNull(reader.GetOrdinal("YoutubeUrl")) ? null : reader.GetString("YoutubeUrl"),
                 IngredientStrings = ingredientStrings,
-                Measures = measures
+                Measures = measures,
+                UserId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? null : reader.GetInt32("UserId"),
             };
         }
         public async Task<Recipe> AddAsync(Recipe recipe)
@@ -107,7 +108,8 @@ namespace KitchenLib.Repositories
                 "Instructions",
                 "ThumbUrl",
                 "Tags",
-                "YoutubeUrl"
+                "YoutubeUrl",
+                "UserId"
             };
 
             var parameters = new List<string>
@@ -120,7 +122,8 @@ namespace KitchenLib.Repositories
                 "@Instructions",
                 "@ThumbUrl",
                 "@Tags",
-                "@YoutubeUrl"
+                "@YoutubeUrl",
+                "@UserId"
             };
 
             for (var i = 1; i <= ingredientCount; i++)
@@ -172,7 +175,9 @@ namespace KitchenLib.Repositories
                 "YoutubeUrl = @YoutubeUrl"
             };
 
-            for (var i = 1; i <= ingredientCount; i++)
+            // Update every slot so ingredients removed by the caller are cleared
+            // instead of remaining as stale values in the database.
+            for (var i = 1; i <= 20; i++)
             {
                 assignments.Add($"strIngredient{i} = @Ingredient{i}");
                 assignments.Add($"strMeasure{i} = @Measure{i}");
@@ -181,7 +186,7 @@ namespace KitchenLib.Repositories
             var sql = $"""
                 UPDATE Recipes
                 SET {string.Join(", ", assignments)}
-                WHERE Id = @Id;
+                WHERE Id = @Id AND UserId = @UserId;
             """;
 
             using var connection = new SqlConnection(_connectionString);
@@ -189,7 +194,7 @@ namespace KitchenLib.Repositories
 
             using var command = new SqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Id", id);
-            AddRecipeParameters(command, recipe);
+            AddRecipeParameters(command, recipe, 20);
 
             await command.ExecuteNonQueryAsync();
 
@@ -220,9 +225,9 @@ namespace KitchenLib.Repositories
             return recipe;
         }
 
-        private static void AddRecipeParameters(SqlCommand command, Recipe recipe)
+        private static void AddRecipeParameters(SqlCommand command, Recipe recipe, int? parameterIngredientCount = null)
         {
-            int ingredientCount = recipe.IngredientStrings.Count;
+            int ingredientCount = parameterIngredientCount ?? recipe.IngredientStrings.Count;
 
             command.Parameters.AddWithValue("@Name", recipe.Name);
             command.Parameters.AddWithValue("@AlternateName", ToDbValue(recipe.AlternateName));
@@ -233,6 +238,7 @@ namespace KitchenLib.Repositories
             command.Parameters.AddWithValue("@ThumbUrl", ToDbValue(recipe.ThumbnailUrl));
             command.Parameters.AddWithValue("@Tags", ToDbValue(recipe.Tags));
             command.Parameters.AddWithValue("@YoutubeUrl", ToDbValue(recipe.YoutubeUrl));
+            command.Parameters.AddWithValue("@UserId", ToDbValue(recipe.UserId?.ToString()));
 
             for (var i = 1; i <= ingredientCount; i++)
             {
