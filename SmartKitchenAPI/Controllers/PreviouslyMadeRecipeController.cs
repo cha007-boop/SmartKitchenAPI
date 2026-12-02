@@ -43,7 +43,7 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // POST: api/PreviouslyMadeRecipe
-        [HttpPost]
+        [HttpPost("{recipeId}")]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult> Post(int recipeId)
