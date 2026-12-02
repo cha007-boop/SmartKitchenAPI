@@ -23,7 +23,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE UserId = @UserId", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE UserId = @UserId OR UserId IS NULL", connection);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
@@ -40,7 +40,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id AND UserID = @UserId", connection);
+                SqlCommand command = new SqlCommand("SELECT * FROM Recipes WHERE Id = @Id AND UserID = @UserId OR UserId IS NULL", connection);
                 command.Parameters.AddWithValue("@Id", id);
                 command.Parameters.AddWithValue("@UserId", userId);
                 SqlDataReader reader = await command.ExecuteReaderAsync();
@@ -270,6 +270,42 @@ namespace KitchenLib.Repositories
             return string.IsNullOrWhiteSpace(value)
                 ? DBNull.Value
                 : value;
+        }
+
+        public async Task<IEnumerable<Recipe>> GetAllPreviouslyAsync(int userId)
+        {
+            List<Recipe> PMRecipes = new List<Recipe>();
+            List<int> recipeIds = new List<int>();
+            
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                SqlCommand idCommand = new SqlCommand("select recipeID from PreviouslyMade where userID = @UserId", connection);
+                idCommand.Parameters.AddWithValue("@UserId", userId);
+                
+                using (SqlDataReader idReader = await idCommand.ExecuteReaderAsync())
+                {
+                    while (await idReader.ReadAsync())
+                    {
+                        recipeIds.Add(idReader.GetInt32(0));
+                    }
+                }
+
+                foreach (int recipeId in recipeIds)
+                {
+                    SqlCommand recipeCommand = new SqlCommand("select * from Recipes where Id = @Id", connection);
+                    recipeCommand.Parameters.AddWithValue("@Id", recipeId);
+                    using (SqlDataReader recipeReader = await recipeCommand.ExecuteReaderAsync())
+                    {
+                        if (await recipeReader.ReadAsync())
+                        {
+                            PMRecipes.Add(MapReaderToRecipe(recipeReader));
+                        }
+                    }
+                }
+            }
+
+            return PMRecipes;
         }
     }
 }
