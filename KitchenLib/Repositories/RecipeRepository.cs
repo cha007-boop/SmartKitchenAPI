@@ -271,5 +271,41 @@ namespace KitchenLib.Repositories
                 ? DBNull.Value
                 : value;
         }
+
+        public async Task<IEnumerable<Recipe>> GetAllPreviouslyAsync(int userId)
+        {
+            List<Recipe> PMRecipes = new List<Recipe>();
+            List<int> recipeIds = new List<int>();
+            
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                SqlCommand idCommand = new SqlCommand("select recipeID from PreviouslyMade where userID = @UserId", connection);
+                idCommand.Parameters.AddWithValue("@UserId", userId);
+                
+                using (SqlDataReader idReader = await idCommand.ExecuteReaderAsync())
+                {
+                    while (await idReader.ReadAsync())
+                    {
+                        recipeIds.Add(idReader.GetInt32(0));
+                    }
+                }
+
+                foreach (int recipeId in recipeIds)
+                {
+                    SqlCommand recipeCommand = new SqlCommand("select * from Recipes where Id = @Id", connection);
+                    recipeCommand.Parameters.AddWithValue("@Id", recipeId);
+                    using (SqlDataReader recipeReader = await recipeCommand.ExecuteReaderAsync())
+                    {
+                        if (await recipeReader.ReadAsync())
+                        {
+                            PMRecipes.Add(MapReaderToRecipe(recipeReader));
+                        }
+                    }
+                }
+            }
+
+            return PMRecipes;
+        }
     }
 }

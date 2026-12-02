@@ -92,3 +92,10 @@ CREATE TABLE Users (
 	Email NVARCHAR(250) NULL,
 	PasswordHash NVARCHAR(200) NOT NULL
 );
+
+CREATE TABLE PreviouslyMade (
+	userID int,
+	recipeID int,
+	primary key (userID,recipeID),
+	foreign  key (recipeID) references [Recipes](Id),
+);
