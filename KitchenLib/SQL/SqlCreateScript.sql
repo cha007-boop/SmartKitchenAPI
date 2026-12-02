@@ -93,9 +93,11 @@ CREATE TABLE Users (
 	PasswordHash NVARCHAR(200) NOT NULL
 );
 
-CREATE TABLE PreviouslyMade (
+create table PreviouslyMade (
 	userID int,
 	recipeID int,
+	timeMade date,
+
 	primary key (userID,recipeID),
-	foreign  key (recipeID) references [Recipes](Id),
+	foreign key (recipeID) references [Recipes](Id),
 );

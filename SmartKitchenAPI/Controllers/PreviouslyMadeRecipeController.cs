@@ -41,5 +41,22 @@ namespace SmartKitchenAPI.Controllers
 
             return Ok(recipes);
         }
+
+        // POST: api/PreviouslyMadeRecipe
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<ActionResult> Post(int recipeId)
+        {
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            if (userId == 0)
+            {
+                return Unauthorized();
+            }
+
+            await _recipeRepository.CreatePreviouslyEntryAsync(userId,recipeId);
+            return Ok();
+        }
     }
 }

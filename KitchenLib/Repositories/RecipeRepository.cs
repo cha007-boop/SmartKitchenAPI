@@ -280,7 +280,7 @@ namespace KitchenLib.Repositories
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 await connection.OpenAsync();
-                SqlCommand idCommand = new SqlCommand("select recipeID from PreviouslyMade where userID = @UserId", connection);
+                SqlCommand idCommand = new SqlCommand("select recipeID from PreviouslyMade where userID = @UserId order by timeMade desc", connection);
                 idCommand.Parameters.AddWithValue("@UserId", userId);
                 
                 using (SqlDataReader idReader = await idCommand.ExecuteReaderAsync())
@@ -306,6 +306,18 @@ namespace KitchenLib.Repositories
             }
 
             return PMRecipes;
+        }
+
+        public async Task CreatePreviouslyEntryAsync(int userId, int recipeId)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                SqlCommand createCommand = new SqlCommand("update PreviouslyMade set timeMade = sysdatetime() where userID = @UserId and recipeID = @RecipeId; if @@ROWCOUNT = 0 insert into PreviouslyMade (userID, recipeID, timeMade) values (@UserId, @RecipeId, sysdatetime())", connection);
+                createCommand.Parameters.AddWithValue("@UserId", userId);
+                createCommand.Parameters.AddWithValue("@RecipeId", recipeId);
+                await createCommand.ExecuteNonQueryAsync();
+            }
         }
     }
 }

@@ -13,6 +13,7 @@ namespace KitchenLib.Interfaces.Repositories
         Task<Recipe?> UpdateAsync(int id, int userId, Recipe recipe);
         Task<Recipe?> DeleteAsync(int id, int userId);
         Task<IEnumerable<Recipe>> GetAllPreviouslyAsync(int userId);
+        Task CreatePreviouslyEntryAsync(int userId, int recipeId);
     }
 }
     
