@@ -62,7 +62,7 @@ namespace SmartKitchenAPI.Controllers
             return Ok(recipe);
         }
 
-        // POST: api/recipes/Manuel
+        // POST: api/recipes
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
