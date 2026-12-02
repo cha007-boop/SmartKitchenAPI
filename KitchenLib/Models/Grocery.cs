@@ -1,5 +1,8 @@
-﻿namespace KitchenLib.Models
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace KitchenLib.Models
 {
+    [ExcludeFromCodeCoverage]
     public class Grocery
     {
         #region Properties

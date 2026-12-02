@@ -104,6 +104,16 @@ namespace KitchenLibTests.UnitTests
         }
 
         [TestMethod]
+        public async Task RegisterAsync_WithoutEmail_UsesEmptyEmail()
+        {
+            User result = await _userService.RegisterAsync("no-email-user", "password");
+
+            Assert.AreEqual("no-email-user", result.Username);
+            Assert.AreEqual(string.Empty, result.Email);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(result.PasswordHash));
+        }
+
+        [TestMethod]
         [DataRow("username", "password")]
         public async Task AuthenticateAsync_ValidCredentials_ReturnsUser(string username, string password)
         {
@@ -147,6 +157,25 @@ namespace KitchenLibTests.UnitTests
 
             // Assert
             Assert.IsNull(user);
+        }
+
+        [TestMethod]
+        public async Task AuthenticateAsync_UnknownUsername_ReturnsNull()
+        {
+            User? user = await _userService.AuthenticateAsync("missing-user", "password");
+
+            Assert.IsNull(user);
+        }
+
+        [TestMethod]
+        public async Task AuthenticateAsync_UsernameComparisonIsCaseInsensitive()
+        {
+            await _userService.RegisterAsync("CaseSensitiveUser", "password");
+
+            User? user = await _userService.AuthenticateAsync("casesensitiveuser", "password");
+
+            Assert.IsNotNull(user);
+            Assert.AreEqual("CaseSensitiveUser", user.Username);
         }
     }
 }

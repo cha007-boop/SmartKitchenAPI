@@ -1,124 +1,148 @@
-﻿using KitchenLib.Interfaces.Services;
-using KitchenLib.Models;
+﻿using KitchenLib.Models;
 using KitchenLib.Services;
 using KitchenLibTests.Fakes;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace KitchenLibTests.UnitTests
 {
     [TestClass]
     public class GroceryServiceTests
     {
-        private readonly List<int> userIds = new List<int> { 1, 2 };
-        private IGroceryService _groceryService;
+        private GroceryService _groceryService;
 
         [TestInitialize]
         public void TestInitialize()
         {
-            var repository = new FakeGroceryRepository();
-            var productProvider = new FakeProductInfoProvider();
-            var classifier = new FakeIngredientClassifier();
-
             _groceryService = new GroceryService(
-                repository,
-                productProvider,
-                classifier
-            );
+                new FakeGroceryRepository(),
+                new FakeProductInfoProvider(),
+                new FakeIngredientClassifier());
         }
 
         [TestMethod]
-        public async Task ProcessScanAsync_IncreasesQuantity_ExistingGroceryAddMode()
+        public async Task ProcessScanAsync_AddMode_IncreasesExistingQuantity()
         {
-            // Arrange
-            int userId = userIds[0];
-            int id = 1;
+            Grocery grocery = (await _groceryService.GetByIdAsync(1, 1))!;
 
-            Grocery grocery = await _groceryService.GetByIdAsync(id, userId);
-            int countBeforeScan = grocery.Quantity;
+            await _groceryService.ProcessScanAsync(grocery.Barcode!, ScanMode.Add, 1);
 
-            // Act
-            await _groceryService.ProcessScanAsync(grocery.Barcode, ScanMode.Add, userId);
-
-            // Assert
-            Grocery updatedGrocery = await _groceryService.GetByIdAsync(id, userId);
-            int countAfterScan = updatedGrocery.Quantity;
-            Assert.AreEqual(countBeforeScan + 1, countAfterScan);
+            Grocery updatedGrocery = (await _groceryService.GetByIdAsync(grocery.Id, 1))!;
+            Assert.AreEqual(2, updatedGrocery.Quantity);
         }
 
         [TestMethod]
-        public async Task ProcessScan_DecreasesQuantity()
+        public async Task ProcessScanAsync_SubtractMode_DecreasesExistingQuantity()
         {
-            //Arrange
-            int userId = userIds[0];
-            string barcode = "123456789";
-            int id = 1;
-            Grocery? grocery = await _groceryService.GetByIdAsync(id, userId);
+            Grocery grocery = (await _groceryService.GetByIdAsync(1, 1))!;
 
-            int countBeforeScan = grocery!.Quantity;
+            await _groceryService.ProcessScanAsync(grocery.Barcode!, ScanMode.Subtract, 1);
 
-            // Act
-            await _groceryService.ProcessScanAsync(barcode, ScanMode.Subtract, userId);
-
-            //Assert
-            Grocery? updatedGrocery = await _groceryService.GetByIdAsync(id, userId);
-            Assert.AreEqual(countBeforeScan - 1, updatedGrocery!.Quantity);
+            Grocery updatedGrocery = (await _groceryService.GetByIdAsync(grocery.Id, 1))!;
+            Assert.AreEqual(0, updatedGrocery.Quantity);
         }
 
         [TestMethod]
-        public async Task ProcessScanAddMode_NewProduct_AddsNewProductWithQuantity1()
+        public async Task ProcessScanAsync_SubtractMode_ThrowsWhenQuantityIsZero()
         {
-            // Arrange
-            int userId = userIds[0];
-            string newBarcode = "987654321";
+            Grocery grocery = (await _groceryService.GetByIdAsync(1, 1))!;
+            await _groceryService.ProcessScanAsync(grocery.Barcode!, ScanMode.Subtract, 1);
 
-            // Act
-            int groceryId = (await _groceryService.ProcessScanAsync(newBarcode, ScanMode.Add, userId)).Id;
-
-            // Assert
-            Grocery? addedGrocery = await _groceryService.GetByIdAsync(groceryId, userId);
-            Assert.AreEqual(1, addedGrocery.Quantity);
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                _groceryService.ProcessScanAsync(grocery.Barcode!, ScanMode.Subtract, 1));
         }
 
         [TestMethod]
-        public async Task ProcessScanSubtractMode_NewProduct_ArgumentException()
+        public async Task ProcessScanAsync_AddMode_NewKnownProduct_AddsClassifiedGrocery()
         {
-            // Arrange
-            string nonexistentBarcode = "0000";
-            int userId = userIds[0];
+            Grocery grocery = (await _groceryService.ProcessScanAsync("987654321", ScanMode.Add, 1))!;
 
-            // Act & Assert
-            await Assert.ThrowsAsync<ArgumentException>(async () => await _groceryService.ProcessScanAsync(nonexistentBarcode, ScanMode.Subtract, userId));
-
+            Assert.AreEqual(1, grocery.Quantity);
+            Assert.AreEqual("987654321", grocery.Barcode);
+            Assert.AreEqual("6 pieces of Chicken", grocery.Name);
+            Assert.AreEqual("Chicken breast", grocery.Ingredient);
+            Assert.AreEqual("Chicken,Chicken breast,poultry", grocery.Category);
+            Assert.AreEqual(1, grocery.UserId);
         }
 
+        [TestMethod]
+        public async Task ProcessScanAsync_AddMode_UnknownProduct_AddsUnknownGrocery()
+        {
+            Grocery grocery = (await _groceryService.ProcessScanAsync("0000", ScanMode.Add, 1))!;
 
+            Assert.AreEqual("0000", grocery.Barcode);
+            Assert.AreEqual("Unknown Product", grocery.Name);
+            Assert.AreEqual("Unknown", grocery.Ingredient);
+            Assert.AreEqual("Unknown", grocery.Category);
+            Assert.AreEqual(1, grocery.Quantity);
+        }
 
-        //[TestMethod]
-        //public async Task AddAsync_ValidIngredient_AddsGrocery()
-        //{
-        //    // Arrange
-        //    var repository = new FakeGroceryRepository();
-        //    var productProvider = new FakeProductInfoProvider();
-        //    var classifierMock = new Mock<IIngredientClassifier>();
+        [TestMethod]
+        public async Task GetByIdAsync_ReturnsMatchingGroceryForUser()
+        {
+            Grocery? result = await _groceryService.GetByIdAsync(1, 1);
 
-        //    classifierMock
-        //        .Setup(c => c.ClassifyAsync(It.IsAny<ProductInfo>()))
-        //        .ReturnsAsync(new Ingredient { Id = 1, Name = "Milk" });
+            Assert.IsNotNull(result);
+            Assert.AreEqual("Whole Milk 1l", result.Name);
+        }
 
-        //    var groceryService = new GroceryService(repository, productProvider, classifierMock.Object);
+        [TestMethod]
+        public async Task GetByIdAsync_ReturnsNullWhenGroceryBelongsToAnotherUser()
+        {
+            Grocery? result = await _groceryService.GetByIdAsync(1, 2);
 
-        //    // Act
-        //    Grocery? grocery = await groceryService.ManuelAddAsync("Whole Milk 1l", "Milk", 2);
+            Assert.IsNull(result);
+        }
 
-        //    // Assert
-        //    Assert.IsNotNull(grocery);
-        //    Assert.AreEqual("Whole Milk 1l", grocery.Name);
-        //    Assert.AreEqual(2, grocery.Quantity);
-        //    Assert.AreEqual("Milk", grocery.Ingredient);
-        //    Assert.IsTrue(grocery.Id > 0);
-        //}
+        [TestMethod]
+        public async Task GetAllAsync_ReturnsOnlyGroceriesForUser()
+        {
+            IEnumerable<Grocery> result = await _groceryService.GetAllAsync(1);
+
+            Assert.AreEqual(1, result.Count());
+            Assert.AreEqual("Whole Milk 1l", result.Single().Name);
+        }
+
+        [TestMethod]
+        public async Task ManuelAddAsync_AddsGroceryWithClassifiedIngredient()
+        {
+            Grocery result = await _groceryService.ManuelAddAsync("Fresh basil", "Herbs", 3, 2);
+
+            Assert.AreEqual("Fresh basil", result.Name);
+            Assert.AreEqual("Basil", result.Ingredient);
+            Assert.AreEqual(3, result.Quantity);
+            Assert.AreEqual(2, result.UserId);
+            Assert.AreEqual(2, result.Id);
+        }
+
+        [TestMethod]
+        public async Task UpdateAsync_UpdatesExistingGroceryAndPreservesNullFields()
+        {
+            Grocery updated = new()
+            {
+                Name = "Fresh basil",
+                Ingredient = "Herbs",
+                Quantity = 4,
+                Barcode = null,
+                Category = null
+            };
+
+            Grocery result = (await _groceryService.UpdateAsync(1, updated, 1))!;
+
+            Assert.AreEqual("Fresh basil", result.Name);
+            Assert.AreEqual("123456789", result.Barcode);
+            Assert.AreEqual(4, result.Quantity);
+            Assert.AreEqual("Basil", result.Ingredient);
+            Assert.IsNull(result.Category);
+        }
+
+        [TestMethod]
+        public async Task UpdateAsync_ReturnsNullWhenGroceryDoesNotExist()
+        {
+            Grocery? result = await _groceryService.UpdateAsync(
+                999,
+                new Grocery { Name = "Missing", Quantity = 1 },
+                1);
+
+            Assert.IsNull(result);
+        }
     }
 }
