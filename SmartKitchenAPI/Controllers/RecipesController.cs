@@ -47,7 +47,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // GET: api/recipes/5
-        /// <summary>Gets a recipe by identifier.</summary><param name="id">The recipe identifier.</param>
+        /// <summary>Gets a recipe by identifier.</summary>
+        /// <param name="id">The recipe identifier.</param>
         /// <response code="200">Returns the recipe</response>
         /// <response code="404">If the recipe is not found</response>
         /// <response code="401">If the user is unauthorized</response>
@@ -73,7 +74,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // POST: api/recipes
-        /// <summary>Creates a recipe for the authenticated user.</summary><param name="recipe">The recipe to create.</param>
+        /// <summary>Creates a recipe for the authenticated user.</summary>
+        /// <param name="recipe">The recipe to create.</param>
         /// <response code="201">Returns the created recipe</response>
         /// <response code="400">If the recipe is invalid</response>
         /// <response code="401">If the user is unauthorized</response>
@@ -97,7 +99,9 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // PUT: api/recipes/5
-        /// <summary>Updates a recipe for the authenticated user.</summary><param name="id">The recipe identifier.</param><param name="recipe">The updated recipe.</param>
+        /// <summary>Updates a recipe for the authenticated user.</summary>
+        /// <param name="id">The recipe identifier.</param>
+        /// <param name="recipe">The updated recipe.</param>
         /// <response code="200">Returns the updated recipe</response>
         /// <response code="400">If the recipe is invalid</response>
         /// <response code="401">If the user is unauthorized</response>
@@ -131,7 +135,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // DELETE: api/recipes/5
-        /// <summary>Deletes a recipe for the authenticated user.</summary><param name="id">The recipe identifier.</param>
+        /// <summary>Deletes a recipe for the authenticated user.</summary>
+        /// <param name="id">The recipe identifier.</param>
         /// <response code="200">Returns the deleted recipe</response>
         /// <response code="401">If the user is unauthorized</response>
         /// <response code="404">If the recipe is not found</response>

@@ -9,7 +9,8 @@ namespace KitchenLib.Interfaces.Repositories
     public interface IIngredientRepository
     {
         /// <summary>Gets an ingredient by identifier.</summary>
-        /// <param name="id">The ingredient identifier.</param><returns>The ingredient, or <see langword="null"/> when not found.</returns>
+        /// <param name="id">The ingredient identifier.</param>
+        /// <returns>The ingredient, or <see langword="null"/> when not found.</returns>
         Task<Ingredient?> GetByIdAsync(int id);
         /// <summary>Gets all ingredients.</summary>
         /// <returns>All available ingredients.</returns>

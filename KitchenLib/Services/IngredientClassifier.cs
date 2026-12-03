@@ -16,7 +16,9 @@ public sealed class IngredientClassifier : IIngredientClassifier
         _ingredientRepository = ingredientRepository;
     }
 
-    /// <summary>Matches product name or categories to a known ingredient.</summary><param name="productInfo">The product information.</param><returns>The matching ingredient.</returns>
+    /// <summary>Matches product name or categories to a known ingredient.</summary>
+    /// <param name="productInfo">The product information.</param>
+    /// <returns>The matching ingredient.</returns>
     public async Task<Ingredient?> ClassifyAsync(ProductInfo productInfo)
     {
         ArgumentNullException.ThrowIfNull(productInfo);

@@ -14,12 +14,16 @@ namespace KitchenLib.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
-        /// <summary>Initializes the user service.</summary><param name="userRepository">The user repository.</param>
+        /// <summary>Initializes the user service.</summary>
+        /// <param name="userRepository">The user repository.</param>
         public UserService(IUserRepository userRepository)
         {
             _userRepository = userRepository;
         }
-        /// <summary>Authenticates a user using a username and password.</summary><param name="username">The username.</param><param name="password">The password.</param><returns>The user, or <see langword="null"/> when credentials are invalid.</returns>
+        /// <summary>Authenticates a user using a username and password.</summary>
+        /// <param name="username">The username.</param>
+        /// <param name="password">The password.</param>
+        /// <returns>The user, or <see langword="null"/> when credentials are invalid.</returns>
         public async Task<User?> AuthenticateAsync(string username, string password)
         {
             var user = await _userRepository.GetByUsernameAsync(username);
@@ -35,7 +39,11 @@ namespace KitchenLib.Services
             return user;
 
         }
-        /// <summary>Registers a user and hashes the password.</summary><param name="username">The username.</param><param name="password">The password.</param><param name="email">The optional email address.</param><returns>The registered user.</returns>
+        /// <summary>Registers a user and hashes the password.</summary>
+        /// <param name="username">The username.</param>
+        /// <param name="password">The password.</param>
+        /// <param name="email">The optional email address.</param>
+        /// <returns>The registered user.</returns>
         public async Task<User> RegisterAsync(string username, string password, string? email = null)
         {
             var existingUser = await _userRepository.GetByUsernameAsync(username);

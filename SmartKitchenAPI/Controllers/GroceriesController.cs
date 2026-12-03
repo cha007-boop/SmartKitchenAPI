@@ -67,7 +67,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // Get api/<GroceriesController>/ingredients/{id}
-        /// <summary>Gets an ingredient by identifier.</summary><param name="id">The ingredient identifier.</param>
+        /// <summary>Gets an ingredient by identifier.</summary>
+        /// <param name="id">The ingredient identifier.</param>
         [HttpGet("ingredients/{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -82,7 +83,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // GET api/<GroceriesController>/5
-        /// <summary>Gets a grocery by identifier.</summary><param name="id">The grocery identifier.</param>
+        /// <summary>Gets a grocery by identifier.</summary>
+        /// <param name="id">The grocery identifier.</param>
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -103,7 +105,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // POST api/<GroceriesController/scan>
-        /// <summary>Processes a scanned grocery barcode.</summary><param name="scanRequestDto">The barcode and inventory operation.</param>
+        /// <summary>Processes a scanned grocery barcode.</summary>
+        /// <param name="scanRequestDto">The barcode and inventory operation.</param>
         [HttpPost("scan")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -141,7 +144,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // POST api/<GroceriesController/Manuel
-        /// <summary>Adds a grocery from manually entered values.</summary><param name="request">The grocery details.</param>
+        /// <summary>Adds a grocery from manually entered values.</summary>
+        /// <param name="request">The grocery details.</param>
         [HttpPost("Manuel")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -162,7 +166,9 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // PUT api/<GroceriesController>/5
-        /// <summary>Updates a grocery owned by the authenticated user.</summary><param name="id">The grocery identifier.</param><param name="groceryDTO">The updated grocery values.</param>
+        /// <summary>Updates a grocery owned by the authenticated user.</summary>
+        /// <param name="id">The grocery identifier.</param>
+        /// <param name="groceryDTO">The updated grocery values.</param>
         [HttpPut("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -202,7 +208,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // DELETE api/<GroceriesController>/5
-        /// <summary>Deletes a grocery owned by the authenticated user.</summary><param name="id">The grocery identifier.</param>
+        /// <summary>Deletes a grocery owned by the authenticated user.</summary>
+        /// <param name="id">The grocery identifier.</param>
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -29,7 +29,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         /// <summary>Authenticates a user and returns a JWT.</summary>
-        /// <param name="request">The login credentials.</param><returns>The authentication result.</returns>
+        /// <param name="request">The login credentials.</param>
+        /// <returns>The authentication result.</returns>
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
@@ -50,7 +51,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         /// <summary>Registers a user and returns a JWT.</summary>
-        /// <param name="request">The registration details.</param><returns>The authentication result.</returns>
+        /// <param name="request">The registration details.</param>
+        /// <returns>The authentication result.</returns>
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest request)
         {

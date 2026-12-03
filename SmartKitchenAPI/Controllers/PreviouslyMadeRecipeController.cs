@@ -46,7 +46,8 @@ namespace SmartKitchenAPI.Controllers
         }
 
         // POST: api/PreviouslyMadeRecipe
-        /// <summary>Records a recipe as previously prepared.</summary><param name="recipeId">The recipe identifier.</param>
+        /// <summary>Records a recipe as previously prepared.</summary>
+        /// <param name="recipeId">The recipe identifier.</param>
         [HttpPost("{recipeId}")]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status200OK)]

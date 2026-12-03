@@ -13,13 +13,16 @@ namespace KitchenLib.Repositories
     {
         private readonly string _connectionString;
 
-        /// <summary>Initializes the repository.</summary><param name="connectionString">The SQL Server connection string.</param>
+        /// <summary>Initializes the repository.</summary>
+        /// <param name="connectionString">The SQL Server connection string.</param>
         public RecipeRepository(string connectionString)
         {
             _connectionString = connectionString;
         }
 
-        /// <summary>Gets recipes available to a user.</summary><param name="userId">The user identifier.</param><returns>The available recipes.</returns>
+        /// <summary>Gets recipes available to a user.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <returns>The available recipes.</returns>
         public async Task<IEnumerable<Recipe>> GetAllAsync(int userId)
         {
             List<Recipe> recipes = new List<Recipe>();
@@ -38,7 +41,10 @@ namespace KitchenLib.Repositories
             return recipes;
         }
 
-        /// <summary>Gets a recipe available to a user.</summary><param name="id">The recipe identifier.</param><param name="userId">The user identifier.</param><returns>The recipe, or <see langword="null"/>.</returns>
+        /// <summary>Gets a recipe available to a user.</summary>
+        /// <param name="id">The recipe identifier.</param>
+        /// <param name="userId">The user identifier.</param>
+        /// <returns>The recipe, or <see langword="null"/>.</returns>
         public async Task<Recipe?> GetByIdAsync(int id, int userId)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -96,7 +102,9 @@ namespace KitchenLib.Repositories
                 UserId = reader.IsDBNull(reader.GetOrdinal("UserId")) ? null : reader.GetInt32("UserId"),
             };
         }
-        /// <summary>Adds a recipe.</summary><param name="recipe">The recipe to persist.</param><returns>The persisted recipe.</returns>
+        /// <summary>Adds a recipe.</summary>
+        /// <param name="recipe">The recipe to persist.</param>
+        /// <returns>The persisted recipe.</returns>
         public async Task<Recipe> AddAsync(Recipe recipe)
         {
             int ingredientCount = recipe.IngredientStrings.Count;
@@ -155,7 +163,11 @@ namespace KitchenLib.Repositories
             return recipe;
         }
 
-        /// <summary>Updates a user's recipe.</summary><param name="id">The recipe identifier.</param><param name="userId">The user identifier.</param><param name="recipe">The updated recipe.</param><returns>The updated recipe, or <see langword="null"/>.</returns>
+        /// <summary>Updates a user's recipe.</summary>
+        /// <param name="id">The recipe identifier.</param>
+        /// <param name="userId">The user identifier.</param>
+        /// <param name="recipe">The updated recipe.</param>
+        /// <returns>The updated recipe, or <see langword="null"/>.</returns>
         public async Task<Recipe?> UpdateAsync(int id, int userId, Recipe recipe)
         {
             int ingredientCount = recipe.IngredientStrings.Count;
@@ -208,7 +220,10 @@ namespace KitchenLib.Repositories
             return recipe;
         }
 
-        /// <summary>Deletes a user's recipe.</summary><param name="id">The recipe identifier.</param><param name="userId">The user identifier.</param><returns>The deleted recipe, or <see langword="null"/>.</returns>
+        /// <summary>Deletes a user's recipe.</summary>
+        /// <param name="id">The recipe identifier.</param>
+        /// <param name="userId">The user identifier.</param>
+        /// <returns>The deleted recipe, or <see langword="null"/>.</returns>
         public async Task<Recipe?> DeleteAsync(int id, int userId)
         {
             var recipe = await GetByIdAsync(id, userId);
@@ -285,7 +300,9 @@ namespace KitchenLib.Repositories
                 : value;
         }
 
-        /// <summary>Gets recipes previously prepared by a user.</summary><param name="userId">The user identifier.</param><returns>The user's previously prepared recipes.</returns>
+        /// <summary>Gets recipes previously prepared by a user.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <returns>The user's previously prepared recipes.</returns>
         public async Task<IEnumerable<Recipe>> GetAllPreviouslyAsync(int userId)
         {
             List<Recipe> PMRecipes = new List<Recipe>();
@@ -322,7 +339,9 @@ namespace KitchenLib.Repositories
             return PMRecipes;
         }
 
-        /// <summary>Records that a user prepared a recipe.</summary><param name="userId">The user identifier.</param><param name="recipeId">The recipe identifier.</param>
+        /// <summary>Records that a user prepared a recipe.</summary>
+        /// <param name="userId">The user identifier.</param>
+        /// <param name="recipeId">The recipe identifier.</param>
         public async Task CreatePreviouslyEntryAsync(int userId, int recipeId)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))

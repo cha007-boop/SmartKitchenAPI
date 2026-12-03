@@ -12,12 +12,15 @@ namespace KitchenLib.Repositories
     public class UserRepository : IUserRepository
     {
         private readonly string _connectionString;
-        /// <summary>Initializes the repository.</summary><param name="connectionString">The SQL Server connection string.</param>
+        /// <summary>Initializes the repository.</summary>
+        /// <param name="connectionString">The SQL Server connection string.</param>
         public UserRepository(string connectionString)
         {
             _connectionString = connectionString;
         }
-        /// <summary>Adds a user.</summary><param name="user">The user to persist.</param><returns>The persisted user.</returns>
+        /// <summary>Adds a user.</summary>
+        /// <param name="user">The user to persist.</param>
+        /// <returns>The persisted user.</returns>
         public async Task<User> AddAsync(User user)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -33,7 +36,9 @@ namespace KitchenLib.Repositories
             }
         }
 
-        /// <summary>Gets a user by identifier.</summary><param name="id">The user identifier.</param><returns>The user, or <see langword="null"/>.</returns>
+        /// <summary>Gets a user by identifier.</summary>
+        /// <param name="id">The user identifier.</param>
+        /// <returns>The user, or <see langword="null"/>.</returns>
         public async Task<User?> GetByIdAsync(int id)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -50,7 +55,9 @@ namespace KitchenLib.Repositories
             }
         }
 
-        /// <summary>Gets a user by username.</summary><param name="username">The username.</param><returns>The user, or <see langword="null"/>.</returns>
+        /// <summary>Gets a user by username.</summary>
+        /// <param name="username">The username.</param>
+        /// <returns>The user, or <see langword="null"/>.</returns>
         public async Task<User?> GetByUsernameAsync(string username)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
@@ -66,7 +73,9 @@ namespace KitchenLib.Repositories
                 return user;
             }
         }
-        /// <summary>Gets a user by email address.</summary><param name="email">The email address.</param><returns>The user, or <see langword="null"/>.</returns>
+        /// <summary>Gets a user by email address.</summary>
+        /// <param name="email">The email address.</param>
+        /// <returns>The user, or <see langword="null"/>.</returns>
         public async Task<User?> GetByEmailAsync(string email)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))

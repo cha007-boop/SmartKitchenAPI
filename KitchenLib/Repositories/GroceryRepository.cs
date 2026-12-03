@@ -13,14 +13,17 @@ namespace KitchenLib.Repositories
     {
         private string _connectionString;
 
-        /// <summary>Initializes the repository.</summary><param name="connectionString">The SQL Server connection string.</param>
+        /// <summary>Initializes the repository.</summary>
+        /// <param name="connectionString">The SQL Server connection string.</param>
         public GroceryRepository(string connectionString)
         {
             _connectionString = connectionString;
         }
 
         // Always call inside a try-catch
-        /// <summary>Adds a grocery.</summary><param name="grocery">The grocery to persist.</param><returns>The persisted grocery.</returns>
+        /// <summary>Adds a grocery.</summary>
+        /// <param name="grocery">The grocery to persist.</param>
+        /// <returns>The persisted grocery.</returns>
         public async Task<Grocery> AddAsync(Grocery grocery)
         {
             ArgumentNullException.ThrowIfNull(grocery);
@@ -49,7 +52,10 @@ namespace KitchenLib.Repositories
             }
         }
 
-        /// <summary>Deletes a user's grocery.</summary><param name="id">The grocery identifier.</param><param name="userId">The owner identifier.</param><returns>The deleted grocery, or <see langword="null"/>.</returns>
+        /// <summary>Deletes a user's grocery.</summary>
+        /// <param name="id">The grocery identifier.</param>
+        /// <param name="userId">The owner identifier.</param>
+        /// <returns>The deleted grocery, or <see langword="null"/>.</returns>
         public async Task<Grocery?> DeleteAsync(int id, int userId)
         {
             Grocery? grocery = await GetByIdAsync(id, userId);
@@ -69,7 +75,9 @@ namespace KitchenLib.Repositories
             return grocery;
         }
 
-        /// <summary>Gets all groceries for a user.</summary><param name="userId">The owner identifier.</param><returns>The user's groceries.</returns>
+        /// <summary>Gets all groceries for a user.</summary>
+        /// <param name="userId">The owner identifier.</param>
+        /// <returns>The user's groceries.</returns>
         public async Task<IEnumerable<Grocery>> GetAllAsync(int userId)
         {
             List<Grocery> groceries = new List<Grocery>();
@@ -88,7 +96,10 @@ namespace KitchenLib.Repositories
             return groceries;
         }
 
-        /// <summary>Gets a user's grocery by barcode.</summary><param name="barcode">The barcode.</param><param name="userId">The owner identifier.</param><returns>The grocery, or <see langword="null"/>.</returns>
+        /// <summary>Gets a user's grocery by barcode.</summary>
+        /// <param name="barcode">The barcode.</param>
+        /// <param name="userId">The owner identifier.</param>
+        /// <returns>The grocery, or <see langword="null"/>.</returns>
         public async Task<Grocery?> GetByBarcodeAsync(string barcode, int userId)
         {
             Grocery? grocery = null;
@@ -108,7 +119,10 @@ namespace KitchenLib.Repositories
             }
         }
 
-        /// <summary>Gets a user's grocery by identifier.</summary><param name="id">The grocery identifier.</param><param name="userId">The owner identifier.</param><returns>The grocery, or <see langword="null"/>.</returns>
+        /// <summary>Gets a user's grocery by identifier.</summary>
+        /// <param name="id">The grocery identifier.</param>
+        /// <param name="userId">The owner identifier.</param>
+        /// <returns>The grocery, or <see langword="null"/>.</returns>
         public async Task<Grocery?> GetByIdAsync(int id, int userId)
         {
             Grocery? grocery = null;
@@ -128,7 +142,11 @@ namespace KitchenLib.Repositories
         }
 
 
-        /// <summary>Updates a user's grocery.</summary><param name="id">The grocery identifier.</param><param name="grocery">The updated grocery.</param><param name="userId">The owner identifier.</param><returns>The updated grocery, or <see langword="null"/>.</returns>
+        /// <summary>Updates a user's grocery.</summary>
+        /// <param name="id">The grocery identifier.</param>
+        /// <param name="grocery">The updated grocery.</param>
+        /// <param name="userId">The owner identifier.</param>
+        /// <returns>The updated grocery, or <see langword="null"/>.</returns>
         public async Task<Grocery?> UpdateAsync(int id, Grocery grocery, int userId)
         {
             Grocery? groceryToUpdate = await GetByIdAsync(id, userId);

@@ -11,7 +11,8 @@ namespace KitchenLib.Repositories
     {
         private string _connectionString = "Server=tcp:smartkitchenserver.database.windows.net,1433;Initial Catalog=smartkitchen-db;Persist Security Info=False;User ID=smartkitchen;Password=Password123;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
 
-        /// <summary>Gets all ingredients.</summary><returns>The available ingredients.</returns>
+        /// <summary>Gets all ingredients.</summary>
+        /// <returns>The available ingredients.</returns>
         public async Task<IEnumerable<Ingredient>> GetAllAsync()
         {
             List<Ingredient> ingredients = new List<Ingredient>();
@@ -30,7 +31,9 @@ namespace KitchenLib.Repositories
             return ingredients;
         }
 
-        /// <summary>Gets an ingredient by identifier.</summary><param name="id">The ingredient identifier.</param><returns>The ingredient, or <see langword="null"/>.</returns>
+        /// <summary>Gets an ingredient by identifier.</summary>
+        /// <param name="id">The ingredient identifier.</param>
+        /// <returns>The ingredient, or <see langword="null"/>.</returns>
         public async Task<Ingredient?> GetByIdAsync(int id)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
