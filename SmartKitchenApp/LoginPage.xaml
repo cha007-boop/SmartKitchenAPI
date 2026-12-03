@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartKitchenApp.LoginPage"
+             Title="SmartKitchen">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="14">
+            <Label Text="SmartKitchen" FontSize="24" FontAttributes="Bold" />
+            <Label Text="Sign in or create an account" FontSize="18" />
+            <Entry x:Name="UsernameEntry" Placeholder="Username" />
+            <Entry x:Name="EmailEntry" Placeholder="Email (registration only)" Keyboard="Email" />
+            <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" />
+            <HorizontalStackLayout Spacing="12">
+                <Button Text="Sign in" Clicked="OnLoginClicked" HorizontalOptions="FillAndExpand" />
+                <Button Text="Register" Clicked="OnRegisterClicked" HorizontalOptions="FillAndExpand" />
+            </HorizontalStackLayout>
+            <ActivityIndicator x:Name="BusyIndicator" IsVisible="False" />
+            <Label x:Name="StatusLabel" TextColor="DarkRed" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

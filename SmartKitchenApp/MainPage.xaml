@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartKitchenApp.MainPage"
+             Title="Kitchen">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <HorizontalStackLayout>
+                <Label Text="My groceries" FontSize="24" FontAttributes="Bold" HorizontalOptions="FillAndExpand" />
+                <Button Text="Refresh" Clicked="OnRefreshClicked" />
+            </HorizontalStackLayout>
+            <CollectionView x:Name="GroceriesView" EmptyView="No groceries found" HeightRequest="220">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" Padding="4">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding Ingredient}" FontSize="12" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{Binding Quantity, StringFormat='Qty: {0}'}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <BoxView HeightRequest="1" Color="LightGray" />
+            <Label Text="Add grocery manually" FontAttributes="Bold" />
+            <Entry x:Name="NameEntry" Placeholder="Name" />
+            <Entry x:Name="IngredientEntry" Placeholder="Ingredient" />
+            <Entry x:Name="QuantityEntry" Placeholder="Quantity" Keyboard="Numeric" Text="1" />
+            <Button Text="Add grocery" Clicked="OnAddManualClicked" />
+            <Label Text="Barcode inventory" FontAttributes="Bold" />
+            <Entry x:Name="BarcodeEntry" Placeholder="Barcode" Keyboard="Numeric" />
+            <HorizontalStackLayout Spacing="12">
+                <Button Text="Add scanned item" Clicked="OnScanAddClicked" HorizontalOptions="FillAndExpand" />
+                <Button Text="Subtract scanned item" Clicked="OnScanSubtractClicked" HorizontalOptions="FillAndExpand" />
+            </HorizontalStackLayout>
+            <Label Text="Recipes" FontAttributes="Bold" />
+            <CollectionView x:Name="RecipesView" EmptyView="No recipes found" HeightRequest="180">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Label Text="{Binding Name}" Padding="4" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <Button Text="Sign out" Clicked="OnLogoutClicked" />
+            <Label x:Name="StatusLabel" TextColor="DarkRed" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

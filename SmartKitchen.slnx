@@ -2,4 +2,5 @@
   <Project Path="KitchenLib/KitchenLib.csproj" />
   <Project Path="KitchenLibTests/KitchenLibTests.csproj" />
   <Project Path="SmartKitchenAPI/SmartKitchenAPI.csproj" Id="b9506d37-1cbd-4022-b19e-3f3ccd86f736" />
+  <Project Path="SmartKitchenApp/SmartKitchenApp.csproj" />
 </Solution>
