@@ -12,6 +12,7 @@ using System.Text;
 
 namespace SmartKitchenAPI.Controllers
 {
+    /// <summary>Provides authentication and registration endpoints.</summary>
     [Route("api/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
@@ -20,12 +21,15 @@ namespace SmartKitchenAPI.Controllers
         private readonly IConfiguration _config;
         private IUserService _userService;
 
+        /// <summary>Initializes the authentication controller.</summary>
         public AuthController(IConfiguration config, IUserService authenticator)
         {
             _config = config;
             _userService = authenticator;
         }
 
+        /// <summary>Authenticates a user and returns a JWT.</summary>
+        /// <param name="request">The login credentials.</param><returns>The authentication result.</returns>
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
@@ -45,6 +49,8 @@ namespace SmartKitchenAPI.Controllers
             });
         }
 
+        /// <summary>Registers a user and returns a JWT.</summary>
+        /// <param name="request">The registration details.</param><returns>The authentication result.</returns>
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest request)
         {
@@ -95,10 +101,12 @@ namespace SmartKitchenAPI.Controllers
         }
     }
 
-    // Helper class to receive JSON data
+    /// <summary>Contains login credentials submitted by a client.</summary>
     public class LoginRequest
     {
+        /// <summary>The username.</summary>
         public string Username { get; set; } = string.Empty;
+        /// <summary>The password.</summary>
         public string Password { get; set; } = string.Empty;
     }
 

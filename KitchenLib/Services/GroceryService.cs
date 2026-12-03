@@ -7,12 +7,14 @@ using System.Text;
 
 namespace KitchenLib.Services
 {
+    /// <summary>Coordinates grocery inventory and product classification.</summary>
     public class GroceryService : IGroceryService
     {
         private readonly IGroceryRepository _groceryRepository;
         private readonly IProductInfoProvider _productInfoProvider;
         private readonly IIngredientClassifier _ingredientClassifier;
 
+        /// <summary>Initializes the grocery service.</summary>
         public GroceryService(
             IGroceryRepository groceryRepository,
             IProductInfoProvider productInfoProvider,
@@ -23,6 +25,7 @@ namespace KitchenLib.Services
             _ingredientClassifier = ingredientClassifier;
         }
 
+        /// <summary>Processes a scanned barcode as an inventory addition or subtraction.</summary><param name="barcode">The scanned barcode.</param><param name="mode">The inventory operation.</param><param name="userId">The owner identifier.</param><returns>The affected grocery.</returns>
         public async Task<Grocery?> ProcessScanAsync(string barcode, ScanMode mode, int userId)
         {
             Grocery? grocery = await _groceryRepository.GetByBarcodeAsync(barcode, userId);
@@ -89,15 +92,18 @@ namespace KitchenLib.Services
             }
             return grocery;
         }
+        /// <summary>Gets a user's grocery by identifier.</summary><param name="id">The grocery identifier.</param><param name="userId">The owner identifier.</param><returns>The grocery, or <see langword="null"/>.</returns>
         public Task<Grocery?> GetByIdAsync(int id, int userId)
         {
             return _groceryRepository.GetByIdAsync(id, userId);
         }
+        /// <summary>Gets all groceries for a user.</summary><param name="userId">The owner identifier.</param><returns>The user's groceries.</returns>
         public Task<IEnumerable<Grocery>> GetAllAsync(int userId)
         {
             return _groceryRepository.GetAllAsync(userId);
         }
 
+        /// <summary>Adds a grocery using manually entered values.</summary><param name="name">The grocery name.</param><param name="ingredient">The ingredient value.</param><param name="quantity">The quantity.</param><param name="userId">The owner identifier.</param><returns>The created grocery.</returns>
         public async Task<Grocery> ManuelAddAsync(string name, string ingredient, int quantity, int userId)
         {
             ProductInfo productInfo = new ProductInfo { Barcode = "", Brand = "", Categories = ingredient, Name = name };
@@ -121,6 +127,7 @@ namespace KitchenLib.Services
             });
         }
 
+        /// <summary>Updates a user's grocery and reclassifies its ingredient.</summary><param name="id">The grocery identifier.</param><param name="updatedGrocery">The updated values.</param><param name="userId">The owner identifier.</param><returns>The updated grocery, or <see langword="null"/>.</returns>
         public async Task<Grocery?> UpdateAsync(int id, Grocery updatedGrocery, int userId)
         {
             Grocery? existingGrocery = await _groceryRepository.GetByIdAsync(id, userId);
