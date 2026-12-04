@@ -2,48 +2,64 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SmartKitchenApp.MainPage"
-             Title="Kitchen">
+             Title="Groceries"
+             BackgroundColor="#F7F8F3">
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
-            <HorizontalStackLayout>
-                <Label Text="My groceries" FontSize="24" FontAttributes="Bold" HorizontalOptions="FillAndExpand" />
-                <Button Text="Refresh" Clicked="OnRefreshClicked" />
-            </HorizontalStackLayout>
-            <CollectionView x:Name="GroceriesView" EmptyView="No groceries found" HeightRequest="220">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Grid ColumnDefinitions="*,Auto" Padding="4">
-                            <VerticalStackLayout>
-                                <Label Text="{Binding Name}" FontAttributes="Bold" />
-                                <Label Text="{Binding Ingredient}" FontSize="12" />
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="{Binding Quantity, StringFormat='Qty: {0}'}" />
-                        </Grid>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-            <BoxView HeightRequest="1" Color="LightGray" />
-            <Label Text="Add grocery manually" FontAttributes="Bold" />
-            <Entry x:Name="NameEntry" Placeholder="Name" />
-            <Entry x:Name="IngredientEntry" Placeholder="Ingredient" />
-            <Entry x:Name="QuantityEntry" Placeholder="Quantity" Keyboard="Numeric" Text="1" />
-            <Button Text="Add grocery" Clicked="OnAddManualClicked" />
-            <Label Text="Barcode inventory" FontAttributes="Bold" />
-            <Entry x:Name="BarcodeEntry" Placeholder="Barcode" Keyboard="Numeric" />
-            <HorizontalStackLayout Spacing="12">
-                <Button Text="Add scanned item" Clicked="OnScanAddClicked" HorizontalOptions="FillAndExpand" />
-                <Button Text="Subtract scanned item" Clicked="OnScanSubtractClicked" HorizontalOptions="FillAndExpand" />
-            </HorizontalStackLayout>
-            <Label Text="Recipes" FontAttributes="Bold" />
-            <CollectionView x:Name="RecipesView" EmptyView="No recipes found" HeightRequest="180">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Label Text="{Binding Name}" Padding="4" />
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-            <Button Text="Sign out" Clicked="OnLogoutClicked" />
-            <Label x:Name="StatusLabel" TextColor="DarkRed" />
+        <VerticalStackLayout Padding="20,16,20,28" Spacing="16">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                <Border Grid.RowSpan="2" BackgroundColor="#315D43" Padding="0" WidthRequest="38" HeightRequest="38" StrokeThickness="0" VerticalOptions="Start">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="11" />
+                    </Border.StrokeShape>
+                    <Label Text="S" TextColor="White" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                </Border>
+                <Label Grid.Column="1" Text="SmartKitchen." TextColor="#26372E" FontSize="20" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                <Button Grid.Column="2" Text="Refresh" Clicked="OnRefreshClicked" BackgroundColor="#F1F5EE" TextColor="#315D43" BorderColor="#DDE4DA" BorderWidth="1" CornerRadius="9" Padding="14,8" />
+                <Label Grid.Row="1" Grid.Column="1" Text="A calmer way to organize your kitchen." TextColor="#7B867D" FontSize="12" />
+            </Grid>
+
+            <VerticalStackLayout Spacing="4" Margin="0,10,0,4">
+                <Label Text="YOUR KITCHEN" TextColor="#6D8B63" FontSize="10" FontAttributes="Bold" CharacterSpacing="1.5" />
+                <Label Text="Everything in one place" TextColor="#26372E" FontSize="30" FontAttributes="Bold" />
+                <Label Text="Keep track of what you have, discover recipes, and shop with purpose." TextColor="#7B867D" FontSize="13" />
+            </VerticalStackLayout>
+
+            <Border BackgroundColor="White" Stroke="#E8EBE4" StrokeThickness="1" Padding="0">
+                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                <VerticalStackLayout>
+                    <Grid Padding="18,16" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="All groceries" TextColor="#2D3B32" FontSize="16" FontAttributes="Bold" />
+                            <Label Text="Items currently in your kitchen" TextColor="#8A938C" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" BackgroundColor="#F1F5EE" Padding="10,6" StrokeThickness="0" VerticalOptions="Center">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="20" /></Border.StrokeShape>
+                            <Label Text="Your stock" TextColor="#57774E" FontSize="11" FontAttributes="Bold" />
+                        </Border>
+                    </Grid>
+                    <BoxView HeightRequest="1" Color="#EDF0EA" />
+                    <CollectionView x:Name="GroceriesView" EmptyView="No groceries found" HeightRequest="220" Margin="12,4">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto,Auto" Padding="8,10" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="3">
+                                        <Label Text="{Binding Name}" TextColor="#2D3B32" FontAttributes="Bold" FontSize="14" />
+                                        <Label Text="{Binding Ingredient}" TextColor="#7B867D" FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Edit" Clicked="OnEditGroceryClicked" CommandParameter="{Binding}" BackgroundColor="#F1F5EE" TextColor="#000000" BorderColor="#DDE4DA" BorderWidth="1" CornerRadius="9" Padding="10,5" VerticalOptions="Center" />
+                                    <Border Grid.Column="2" BackgroundColor="#F1F5EE" Padding="9,5" StrokeThickness="0" VerticalOptions="Center">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                                        <Label Text="{Binding Quantity, StringFormat='Qty: {0}'}" TextColor="#57774E" FontSize="11" FontAttributes="Bold" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Sign out" Clicked="OnLogoutClicked" BackgroundColor="Transparent" TextColor="#67766C" />
+            <Label x:Name="StatusLabel" TextColor="#A85B4F" FontSize="12" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

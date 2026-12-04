@@ -24,49 +24,12 @@ public partial class MainPage : ContentPage
         await LoadDataAsync();
     }
 
-    private async void OnAddManualClicked(object? sender, EventArgs e)
+    private async void OnEditGroceryClicked(object? sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(NameEntry.Text) || string.IsNullOrWhiteSpace(IngredientEntry.Text) ||
-            !int.TryParse(QuantityEntry.Text, out var quantity) || quantity <= 0)
+        if (sender is Button { CommandParameter: Grocery grocery })
         {
-            StatusLabel.Text = "Enter a name, ingredient, and positive quantity.";
-            return;
+            await Navigation.PushAsync(new EditGroceryPage(_api, grocery));
         }
-
-        await ExecuteAsync(async () =>
-        {
-            await _api.AddManualGroceryAsync(new ManualGroceryRequest(NameEntry.Text, IngredientEntry.Text, quantity));
-            NameEntry.Text = string.Empty;
-            IngredientEntry.Text = string.Empty;
-            QuantityEntry.Text = "1";
-            await LoadDataAsync();
-        });
-    }
-
-    private async void OnScanAddClicked(object? sender, EventArgs e)
-    {
-        await ScanAsync(ScanMode.Add);
-    }
-
-    private async void OnScanSubtractClicked(object? sender, EventArgs e)
-    {
-        await ScanAsync(ScanMode.Subtract);
-    }
-
-    private async Task ScanAsync(ScanMode mode)
-    {
-        if (string.IsNullOrWhiteSpace(BarcodeEntry.Text))
-        {
-            StatusLabel.Text = "Enter a barcode.";
-            return;
-        }
-
-        await ExecuteAsync(async () =>
-        {
-            await _api.ScanAsync(new ScanRequest(BarcodeEntry.Text, mode));
-            BarcodeEntry.Text = string.Empty;
-            await LoadDataAsync();
-        });
     }
 
     private async Task LoadDataAsync()
@@ -74,7 +37,6 @@ public partial class MainPage : ContentPage
         await ExecuteAsync(async () =>
         {
             GroceriesView.ItemsSource = await _api.GetGroceriesAsync();
-            RecipesView.ItemsSource = await _api.GetRecipesAsync();
         });
     }
 

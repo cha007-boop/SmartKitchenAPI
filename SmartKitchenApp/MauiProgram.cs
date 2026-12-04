@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using SmartKitchenApp.Services;
+using ZXing.Net.Maui.Controls;
 
 namespace SmartKitchenApp;
 
@@ -10,6 +11,7 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
+			.UseBarcodeReader()
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -29,6 +31,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<SmartKitchenApiClient>();
 		builder.Services.AddTransient<LoginPage>();
 		builder.Services.AddTransient<MainPage>();
+		builder.Services.AddTransient<AddGroceryPage>();
+		builder.Services.AddTransient<RecipesPage>();
+		builder.Services.AddTransient<BarcodeScannerPage>();
 		builder.Services.AddSingleton<AppShell>();
 
 #if DEBUG

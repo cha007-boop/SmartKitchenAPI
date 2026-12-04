@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartKitchenApp.RecipesPage"
+             Title="Recipes"
+             BackgroundColor="#F7F8F3">
+    <Grid RowDefinitions="Auto,*" Padding="20,20,20,20" RowSpacing="16">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="Recipes" TextColor="#26372E" FontSize="30" FontAttributes="Bold" />
+            <Label Text="Find recipes by ingredients or dish type." TextColor="#7B867D" FontSize="13" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14">
+                <Border BackgroundColor="White" Stroke="#E8EBE4" StrokeThickness="1" Padding="18">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Recipe filters" TextColor="#2D3B32" FontSize="16" FontAttributes="Bold" />
+                            <Button Grid.Column="1" Text="Refresh" Clicked="OnRefreshClicked" BackgroundColor="#F1F5EE" TextColor="#000000" BorderColor="#DDE4DA" BorderWidth="1" CornerRadius="9" Padding="12,6" />
+                        </Grid>
+                        <Label Text="Search by recipe name" TextColor="#67766C" FontSize="12" />
+                        <SearchBar x:Name="NameSearchBar" Placeholder="Type a recipe name" TextChanged="OnFilterChanged" BackgroundColor="#F7F8F3" TextColor="#000000" />
+
+                        <Label Text="Ingredient" TextColor="#67766C" FontSize="12" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <SearchBar x:Name="IngredientSearchBar" Placeholder="Type an ingredient" TextChanged="OnIngredientSearchChanged" BackgroundColor="#F7F8F3" TextColor="#000000" />
+                            <Button Grid.Column="1" Text="Add filter" Clicked="OnAddIngredientClicked" BackgroundColor="#F1F5EE" TextColor="#000000" BorderColor="#DDE4DA" BorderWidth="1" CornerRadius="9" />
+                        </Grid>
+                        <CollectionView x:Name="IngredientSuggestionsView" HeightRequest="120" SelectionMode="Single" SelectionChanged="OnIngredientSuggestionSelected" IsVisible="False">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Label Text="{Binding}" TextColor="#315D43" Padding="10,7" />
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Label Text="Dish type" TextColor="#67766C" FontSize="12" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Picker x:Name="TypePicker" Title="Choose a dish type" SelectedIndexChanged="OnTypeSelected" BackgroundColor="#F7F8F3" TextColor="#000000" TitleColor="#000000" />
+                            <Button Grid.Column="1" Text="Add filter" Clicked="OnAddTypeClicked" BackgroundColor="#F1F5EE" TextColor="#000000" BorderColor="#DDE4DA" BorderWidth="1" CornerRadius="9" />
+                        </Grid>
+
+                        <Label Text="Sort by" TextColor="#67766C" FontSize="12" />
+                        <Picker x:Name="SortPicker" SelectedIndexChanged="OnFilterChanged" BackgroundColor="#F7F8F3" TextColor="#000000" TitleColor="#000000">
+                            <Picker.Items>
+                                <x:String>Fewest missing ingredients</x:String>
+                                <x:String>Name A-Z</x:String>
+                                <x:String>Name Z-A</x:String>
+                            </Picker.Items>
+                        </Picker>
+                        <FlexLayout x:Name="ActiveFiltersLayout" Wrap="Wrap" Direction="Row" AlignItems="Center" />
+                        <Button Text="Clear search and filters" Clicked="OnClearFiltersClicked" BackgroundColor="Transparent" TextColor="#000000" HorizontalOptions="Start" Padding="0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Results" TextColor="#2D3B32" FontSize="17" FontAttributes="Bold" />
+                    <Label x:Name="ResultCountLabel" Grid.Column="1" Text="0 recipes" TextColor="#7B867D" FontSize="12" VerticalTextAlignment="Center" />
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Button x:Name="PreviousPageButton" Text="Previous" Clicked="OnPreviousPageClicked" IsEnabled="False" BackgroundColor="#F1F5EE" TextColor="#000000" CornerRadius="9" Padding="12,6" />
+                    <Label x:Name="PageLabel" Grid.Column="1" Text="Page 1" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" TextColor="#67766C" />
+                    <Button x:Name="NextPageButton" Grid.Column="2" Text="Next" Clicked="OnNextPageClicked" IsEnabled="False" BackgroundColor="#F1F5EE" TextColor="#000000" CornerRadius="9" Padding="12,6" />
+                </Grid>
+
+                <Border BackgroundColor="White" Stroke="#E8EBE4" StrokeThickness="1" Padding="0">
+            <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                    <CollectionView x:Name="RecipesView" EmptyView="No recipes match the selected search and filters." Margin="12,4" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                                <Border BackgroundColor="#FFFFFF" Stroke="#E8EBE4" StrokeThickness="1" Padding="14" Margin="0,6">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="6">
+                                        <Border BackgroundColor="#F1F5EE" StrokeThickness="0" Padding="9,4" HorizontalOptions="Start">
+                                            <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                                            <Label Text="{Binding Type}" TextColor="#57774E" FontSize="11" FontAttributes="Bold" />
+                                        </Border>
+                                        <Label Text="{Binding Name}" TextColor="#2D3B32" FontAttributes="Bold" FontSize="16" />
+                                        <Label Text="Ingredients" TextColor="#7B867D" FontSize="12" />
+                                        <Label Text="{Binding IngredientSummary}" TextColor="#536157" FontSize="12" LineBreakMode="WordWrap" />
+                                        <Label Text="{Binding StockSummary}" TextColor="#6D8B63" FontSize="11" />
+                                    </VerticalStackLayout>
+                                </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

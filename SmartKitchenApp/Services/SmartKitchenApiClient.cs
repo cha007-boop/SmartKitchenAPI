@@ -39,6 +39,12 @@ public sealed class SmartKitchenApiClient
             ?? throw new InvalidOperationException("The API did not return the created grocery.");
     }
 
+    public async Task<Grocery> UpdateGroceryAsync(int id, GroceryUpdateRequest request, CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<Grocery>(HttpMethod.Put, $"api/Groceries/{id}", cancellationToken, request)
+            ?? throw new InvalidOperationException("The API did not return the updated grocery.");
+    }
+
     public async Task<Grocery> ScanAsync(ScanRequest request, CancellationToken cancellationToken = default)
     {
         return await SendAsync<Grocery>(HttpMethod.Post, "api/Groceries/scan", cancellationToken, request)

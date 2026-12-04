@@ -24,6 +24,8 @@ public sealed class Grocery
 
 public sealed record ManualGroceryRequest(string Name, string Ingredient, int Quantity);
 
+public sealed record GroceryUpdateRequest(string Name, string? Barcode, int Quantity, string? Ingredient);
+
 public sealed record ScanRequest(string Barcode, ScanMode Mode);
 
 [JsonConverter(typeof(JsonStringEnumConverter))]

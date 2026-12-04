@@ -4,6 +4,8 @@
 <dict>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>SmartKitchen uses the camera to scan grocery barcodes.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

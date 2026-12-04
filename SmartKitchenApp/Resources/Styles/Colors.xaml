@@ -5,27 +5,27 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <Color x:Key="Primary">#315D43</Color>
+    <Color x:Key="PrimaryDark">#244632</Color>
+    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
+    <Color x:Key="Secondary">#F1F5EE</Color>
+    <Color x:Key="SecondaryDarkText">#57774E</Color>
+    <Color x:Key="Tertiary">#75A35E</Color>
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#23332B</Color>
+    <Color x:Key="Magenta">#A85B4F</Color>
+    <Color x:Key="MidnightBlue">#26372E</Color>
+    <Color x:Key="OffBlack">#23332B</Color>
 
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
+    <Color x:Key="Gray100">#F7F8F3</Color>
+    <Color x:Key="Gray200">#E8EBE4</Color>
+    <Color x:Key="Gray300">#DDE4DA</Color>
+    <Color x:Key="Gray400">#AAB5AC</Color>
+    <Color x:Key="Gray500">#7B867D</Color>
+    <Color x:Key="Gray600">#536157</Color>
+    <Color x:Key="Gray900">#2D3B32</Color>
+    <Color x:Key="Gray950">#23332B</Color>
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>

@@ -42,7 +42,7 @@ public partial class LoginPage : ContentPage
                 await _api.LoginAsync(UsernameEntry.Text, PasswordEntry.Text);
             }
 
-            await Shell.Current.GoToAsync("//MainPage");
+            await Shell.Current.GoToAsync("//AppTabs/MainPage");
         }
         catch (Exception ex)
         {

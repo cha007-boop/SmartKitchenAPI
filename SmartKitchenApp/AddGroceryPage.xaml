@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SmartKitchenApp.AddGroceryPage"
+             Title="Add grocery"
+             BackgroundColor="#F7F8F3">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,30" Spacing="16">
+            <Label Text="Add grocery" TextColor="#26372E" FontSize="30" FontAttributes="Bold" />
+            <Label Text="Add an item to your kitchen inventory." TextColor="#7B867D" FontSize="13" />
+            <Border BackgroundColor="White" Stroke="#E8EBE4" StrokeThickness="1" Padding="18">
+                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="New item" TextColor="#2D3B32" FontSize="16" FontAttributes="Bold" />
+                    <Entry x:Name="NameEntry" Placeholder="Name" BackgroundColor="#F7F8F3" />
+                    <Entry x:Name="IngredientEntry" Placeholder="Ingredient" BackgroundColor="#F7F8F3" />
+                    <Entry x:Name="QuantityEntry" Placeholder="Quantity" Keyboard="Numeric" Text="1" BackgroundColor="#F7F8F3" />
+                    <Button Text="Add grocery" Clicked="OnAddClicked" BackgroundColor="#315D43" TextColor="White" CornerRadius="9" />
+                    <ActivityIndicator x:Name="BusyIndicator" IsVisible="False" Color="#315D43" />
+                    <Label x:Name="StatusLabel" TextColor="#A85B4F" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

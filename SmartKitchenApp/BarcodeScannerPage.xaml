@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:zxing="clr-namespace:ZXing.Net.Maui.Controls;assembly=ZXing.Net.Maui.Controls"
+             x:Class="SmartKitchenApp.BarcodeScannerPage"
+             Title="Scan"
+             BackgroundColor="#F7F8F3"
+             Loaded="OnPageLoaded">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Padding="20,16,20,28" RowSpacing="16">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Border BackgroundColor="#315D43" Padding="0" WidthRequest="38" HeightRequest="38" StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="11" />
+                </Border.StrokeShape>
+                <Label Text="S" TextColor="White" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                <Label Text="Scan groceries" TextColor="#26372E" FontSize="20" FontAttributes="Bold" />
+                <Label Text="Point your camera at a barcode" TextColor="#7B867D" FontSize="12" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Add item" Clicked="OnAddModeClicked" BackgroundColor="#315D43" TextColor="White" CornerRadius="9" />
+            <Button Grid.Column="1" Text="Subtract item" Clicked="OnSubtractModeClicked" BackgroundColor="#FFF8F5" TextColor="#A85B4F" BorderColor="#DFC6C0" BorderWidth="1" CornerRadius="9" />
+        </Grid>
+
+        <Border Grid.Row="2" BackgroundColor="#23332B" Stroke="#E8EBE4" StrokeThickness="1" Padding="0" MinimumHeightRequest="280">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="16" />
+            </Border.StrokeShape>
+            <Grid>
+                <zxing:CameraBarcodeReaderView x:Name="CameraView"
+                                               BarcodesDetected="OnBarcodesDetected"
+                                               CameraLocation="Rear"
+                                               HorizontalOptions="Fill"
+                                               VerticalOptions="Fill"
+                                               IsDetecting="False"
+                                               IsTorchOn="False" />
+                <Border HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="250" HeightRequest="140" BackgroundColor="Transparent" Stroke="#75A35E" StrokeThickness="2" Padding="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                </Border>
+                <Label Text="Align the barcode inside the frame" TextColor="White" BackgroundColor="#99000000" Padding="10,6" HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,18" FontSize="12" />
+            </Grid>
+        </Border>
+
+        <Button Grid.Row="3" x:Name="ScanButton" Text="Scan barcode" Clicked="OnScanClicked" BackgroundColor="#315D43" TextColor="White" CornerRadius="9" IsEnabled="False" />
+
+        <VerticalStackLayout Grid.Row="4" Spacing="8">
+            <Label x:Name="ModeLabel" Text="Mode: Add item" TextColor="#57774E" FontSize="13" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+            <ActivityIndicator x:Name="BusyIndicator" IsVisible="False" IsRunning="False" Color="#315D43" />
+            <Label x:Name="StatusLabel" Text="Camera access is required to scan." TextColor="#7B867D" FontSize="12" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
