@@ -154,6 +154,10 @@ namespace KitchenLib.Services
                 return null;
             }
             string? ingredient = "";
+
+            if (string.IsNullOrWhiteSpace(updatedGrocery.Barcode) && updatedGrocery.Quantity < 1)
+                return await _groceryRepository.DeleteAsync(id, userId);
+
             try
             {
                 ProductInfo productInfo = new ProductInfo
