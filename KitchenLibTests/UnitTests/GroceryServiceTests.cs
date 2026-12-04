@@ -1,6 +1,8 @@
-﻿using KitchenLib.Models;
+﻿using KitchenLib.Interfaces.Services;
+using KitchenLib.Models;
 using KitchenLib.Services;
 using KitchenLibTests.Fakes;
+using Moq;
 
 namespace KitchenLibTests.UnitTests
 {
@@ -51,6 +53,13 @@ namespace KitchenLibTests.UnitTests
         }
 
         [TestMethod]
+        public async Task ProcessScanAsync_SubtractMode_ThrowsWhenGroceryDoesNotExist()
+        {
+            await Assert.ThrowsAsync<ArgumentException>(() =>
+                _groceryService.ProcessScanAsync("missing", ScanMode.Subtract, 1));
+        }
+
+        [TestMethod]
         public async Task ProcessScanAsync_AddMode_NewKnownProduct_AddsClassifiedGrocery()
         {
             Grocery grocery = (await _groceryService.ProcessScanAsync("987654321", ScanMode.Add, 1))!;
@@ -73,6 +82,47 @@ namespace KitchenLibTests.UnitTests
             Assert.AreEqual("Unknown", grocery.Ingredient);
             Assert.AreEqual("Unknown", grocery.Category);
             Assert.AreEqual(1, grocery.Quantity);
+        }
+
+        [TestMethod]
+        public async Task ProcessScanAsync_AddMode_ClassifierArgumentException_AddsUnknownIngredient()
+        {
+            Mock<IProductInfoProvider> productProvider = new();
+            productProvider
+                .Setup(provider => provider.GetByBarcodeAsync("1111"))
+                .ReturnsAsync(new ProductInfo
+                {
+                    Barcode = "1111",
+                    Name = "Unclassified product",
+                    Categories = ""
+                });
+
+            Mock<IIngredientClassifier> classifier = new();
+            classifier
+                .Setup(item => item.ClassifyAsync(It.IsAny<ProductInfo>()))
+                .ThrowsAsync(new ArgumentException("No matching ingredient."));
+
+            GroceryService service = new(
+                new FakeGroceryRepository(),
+                productProvider.Object,
+                classifier.Object);
+
+            Grocery result = (await service.ProcessScanAsync("1111", ScanMode.Add, 1))!;
+
+            Assert.AreEqual("Unclassified product", result.Name);
+            Assert.AreEqual("Unknown", result.Ingredient);
+            Assert.AreEqual("", result.Category);
+        }
+
+        [TestMethod]
+        public async Task ProcessScanAsync_UnknownMode_ReturnsExistingGroceryUnchanged()
+        {
+            Grocery before = (await _groceryService.GetByIdAsync(1, 1))!;
+
+            Grocery result = (await _groceryService.ProcessScanAsync(
+                before.Barcode!, (ScanMode)999, 1))!;
+
+            Assert.AreEqual(before.Quantity, result.Quantity);
         }
 
         [TestMethod]
@@ -114,6 +164,25 @@ namespace KitchenLibTests.UnitTests
         }
 
         [TestMethod]
+        public async Task ManuelAddAsync_ClassifierArgumentException_UsesEnteredIngredient()
+        {
+            Mock<IIngredientClassifier> classifier = new();
+            classifier
+                .Setup(item => item.ClassifyAsync(It.IsAny<ProductInfo>()))
+                .ThrowsAsync(new ArgumentException("No matching ingredient."));
+
+            GroceryService service = new(
+                new FakeGroceryRepository(),
+                new FakeProductInfoProvider(),
+                classifier.Object);
+
+            Grocery result = await service.ManuelAddAsync("Special spice", "Spices", 2, 1);
+
+            Assert.AreEqual("Spices", result.Ingredient);
+            Assert.AreEqual(2, result.Quantity);
+        }
+
+        [TestMethod]
         public async Task UpdateAsync_UpdatesExistingGroceryAndPreservesNullFields()
         {
             Grocery updated = new()
@@ -143,6 +212,46 @@ namespace KitchenLibTests.UnitTests
                 1);
 
             Assert.IsNull(result);
+        }
+
+        [TestMethod]
+        public async Task UpdateAsync_DeletesGroceryWhenBarcodeIsEmptyAndQuantityIsZero()
+        {
+            Grocery? result = await _groceryService.UpdateAsync(
+                1,
+                new Grocery { Name = "Consumed milk", Barcode = " ", Quantity = 0 },
+                1);
+
+            Assert.IsNotNull(result);
+            Assert.IsNull(await _groceryService.GetByIdAsync(1, 1));
+        }
+
+        [TestMethod]
+        public async Task UpdateAsync_ClassifierArgumentException_UsesEnteredIngredient()
+        {
+            Mock<IIngredientClassifier> classifier = new();
+            classifier
+                .Setup(item => item.ClassifyAsync(It.IsAny<ProductInfo>()))
+                .ThrowsAsync(new ArgumentException("No matching ingredient."));
+
+            GroceryService service = new(
+                new FakeGroceryRepository(),
+                new FakeProductInfoProvider(),
+                classifier.Object);
+
+            Grocery result = (await service.UpdateAsync(
+                1,
+                new Grocery
+                {
+                    Name = "Special spice",
+                    Ingredient = "Spices",
+                    Quantity = 2,
+                    Barcode = "9999"
+                },
+                1))!;
+
+            Assert.AreEqual("Spices", result.Ingredient);
+            Assert.AreEqual("9999", result.Barcode);
         }
     }
 }
