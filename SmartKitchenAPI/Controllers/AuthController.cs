@@ -1,6 +1,7 @@
 ﻿using KitchenLib.Interfaces.Services;
 using KitchenLib.Models;
 using KitchenLib.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -32,6 +33,8 @@ namespace SmartKitchenAPI.Controllers
         /// <param name="request">The login credentials.</param>
         /// <returns>The authentication result.</returns>
         [HttpPost("login")]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> Login(LoginRequest request)
         {
             User? user = await _userService.AuthenticateAsync(
@@ -54,6 +57,8 @@ namespace SmartKitchenAPI.Controllers
         /// <param name="request">The registration details.</param>
         /// <returns>The authentication result.</returns>
         [HttpPost("register")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Register(RegisterRequest request)
         {
             try
@@ -77,6 +82,27 @@ namespace SmartKitchenAPI.Controllers
             }
         }
 
+        /// <summary>Deletes the authenticated user's account.</summary>
+        /// <returns>No content when the account is deleted.</returns>
+        [Authorize]
+        [HttpDelete("me")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            string? userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out int userId) || userId <= 0)
+            {
+                return Unauthorized();
+            }
+
+            bool deleted = await _userService.DeleteAsync(userId);
+
+            return deleted ? NoContent() : NotFound();
+        }
+
         private string GenerateJwtToken(User user)
         {
             var jwtSettings = _config.GetSection("Jwt");
@@ -87,6 +113,7 @@ namespace SmartKitchenAPI.Controllers
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
 
                 new Claim(ClaimTypes.Name, user.Username)
             };

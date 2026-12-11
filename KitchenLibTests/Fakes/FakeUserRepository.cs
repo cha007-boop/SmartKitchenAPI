@@ -34,6 +34,19 @@ namespace KitchenLibTests.Fakes
 
             return Task.FromResult(user);
         }
+
+        public Task<bool> DeleteAsync(int id)
+        {
+            User? user = _users.FirstOrDefault(u => u.Id == id);
+            if (user == null)
+            {
+                return Task.FromResult(false);
+            }
+
+            _users.Remove(user);
+            return Task.FromResult(true);
+        }
+
         public Task<User?> GetByEmailAsync(string email)
         {
             User? user = _users.FirstOrDefault(

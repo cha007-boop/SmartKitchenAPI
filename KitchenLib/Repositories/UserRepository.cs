@@ -36,6 +36,47 @@ namespace KitchenLib.Repositories
             }
         }
 
+        /// <summary>Deletes a user and the user's dependent data.</summary>
+        /// <param name="id">The user identifier.</param>
+        /// <returns><see langword="true"/> when a user was deleted.</returns>
+        public async Task<bool> DeleteAsync(int id)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                using var transaction = connection.BeginTransaction();
+
+                try
+                {
+                    await connection.ExecuteAsync(
+                        "DELETE FROM PreviouslyMade WHERE userID = @Id",
+                        new { Id = id },
+                        transaction);
+                    await connection.ExecuteAsync(
+                        "DELETE FROM Groceries WHERE UserId = @Id",
+                        new { Id = id },
+                        transaction);
+                    await connection.ExecuteAsync(
+                        "DELETE FROM Recipes WHERE UserId = @Id",
+                        new { Id = id },
+                        transaction);
+
+                    int rowsDeleted = await connection.ExecuteAsync(
+                        "DELETE FROM Users WHERE Id = @Id",
+                        new { Id = id },
+                        transaction);
+
+                    transaction.Commit();
+                    return rowsDeleted > 0;
+                }
+                catch
+                {
+                    transaction.Rollback();
+                    throw;
+                }
+            }
+        }
+
         /// <summary>Gets a user by identifier.</summary>
         /// <param name="id">The user identifier.</param>
         /// <returns>The user, or <see langword="null"/>.</returns>

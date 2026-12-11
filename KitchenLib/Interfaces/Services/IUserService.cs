@@ -16,5 +16,10 @@ namespace KitchenLib.Interfaces.Services
         /// <param name="email">The optional email address.</param>
         /// <returns>The registered user.</returns>
         Task<User> RegisterAsync(string username, string password, string? email = null);
+
+        /// <summary>Deletes a user by identifier.</summary>
+        /// <param name="id">The user identifier.</param>
+        /// <returns><see langword="true"/> when a user was deleted.</returns>
+        Task<bool> DeleteAsync(int id);
     }
 }

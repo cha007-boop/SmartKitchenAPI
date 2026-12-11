@@ -69,5 +69,13 @@ namespace KitchenLib.Services
 
             return await _userRepository.AddAsync(user);
         }
+
+        /// <summary>Deletes a user by identifier.</summary>
+        /// <param name="id">The user identifier.</param>
+        /// <returns><see langword="true"/> when a user was deleted.</returns>
+        public async Task<bool> DeleteAsync(int id)
+        {
+            return await _userRepository.DeleteAsync(id);
+        }
     }
 }

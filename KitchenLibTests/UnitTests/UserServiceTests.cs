@@ -177,5 +177,24 @@ namespace KitchenLibTests.UnitTests
             Assert.IsNotNull(user);
             Assert.AreEqual("CaseSensitiveUser", user.Username);
         }
+
+        [TestMethod]
+        public async Task DeleteAsync_ExistingUser_ReturnsTrueAndRemovesUser()
+        {
+            User registeredUser = await _userService.RegisterAsync("user-to-delete", "password");
+
+            bool deleted = await _userService.DeleteAsync(registeredUser.Id);
+
+            Assert.IsTrue(deleted);
+            Assert.IsNull(await _userService.AuthenticateAsync("user-to-delete", "password"));
+        }
+
+        [TestMethod]
+        public async Task DeleteAsync_UnknownUser_ReturnsFalse()
+        {
+            bool deleted = await _userService.DeleteAsync(999);
+
+            Assert.IsFalse(deleted);
+        }
     }
 }

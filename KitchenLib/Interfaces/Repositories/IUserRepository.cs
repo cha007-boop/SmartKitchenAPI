@@ -27,5 +27,10 @@ namespace KitchenLib.Interfaces.Repositories
         /// <param name="user">The user to add.</param>
         /// <returns>The persisted user.</returns>
         Task<User> AddAsync(User user);
+
+        /// <summary>Deletes a user by identifier.</summary>
+        /// <param name="id">The user identifier.</param>
+        /// <returns><see langword="true"/> when a user was deleted.</returns>
+        Task<bool> DeleteAsync(int id);
     }
 }
